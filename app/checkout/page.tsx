@@ -9,8 +9,7 @@ import { ChevronDown, Lock, MessageCircle, Minus, Plus, ShoppingBag, Tag, Trash2
 import { createSupabaseBrowserClient } from "@/utils/supabase/browser";
 import { WHATSAPP_NUMBER } from "@/utils/contacto";
 import { COLUMNAS_PERFIL, DEPARTAMENTOS, type PerfilCliente } from "@/utils/cuenta-cliente";
-import { cotizarEnvio } from "@/utils/envios";
-import EnvioGratisMeta from "@/components/shop/EnvioGratisMeta";
+import { cotizarEnvio, ENVIO_GRATIS_DESDE } from "@/utils/envios";
 import type { Producto } from "@/utils/productos";
 
 interface CartItem {
@@ -247,6 +246,7 @@ export default function CheckoutPage() {
   const envio = cotizarEnvio(formData.departamento, formData.poblacion, subtotal - descuento);
   const costoEnvio = envio.costo;
   const total = subtotal - descuento + costoEnvio;
+  const faltaParaGratis = Math.max(0, ENVIO_GRATIS_DESDE - (subtotal - descuento));
 
   const validarCupon = async (codigo: string, monto: number) => {
     setValidandoCupon(true);
@@ -558,7 +558,11 @@ export default function CheckoutPage() {
                 <strong>{envio.gratis ? "Gratis" : pesos(costoEnvio)}</strong>
               </div>
             </div>
-            <EnvioGratisMeta total={subtotal - descuento} />
+            <p className="naya-co__hint">
+              {envio.gratis
+                ? "¡Tu pedido tiene envío gratis!"
+                : `Te faltan ${pesos(faltaParaGratis)} para el envío gratis (compras desde ${pesos(ENVIO_GRATIS_DESDE)}).`}
+            </p>
           </section>
 
           <section className="naya-co__section">

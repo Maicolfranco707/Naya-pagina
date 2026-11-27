@@ -11,13 +11,13 @@ import PromoBanner from "@/components/home/PromoBanner";
 import { CAMPANA } from "@/utils/promo";
 import GorroNavidad from "@/components/campana/GorroNavidad";
 import CuentaRegresiva from "@/components/campana/CuentaRegresiva";
-import EnvioGratisMeta from "@/components/shop/EnvioGratisMeta";
 import ProductoCard from "@/components/shop/ProductoCard";
 import { IDS_FAVORITOS, urlProducto } from "@/utils/catalogo";
 import { useRouter } from "next/navigation";
 import MantequillasBanner from "@/components/home/MantequillasBanner";
 import { WHATSAPP_NUMBER } from "@/utils/contacto";
 import type { Producto } from "@/utils/productos";
+import { ENVIO_GRATIS_DESDE } from "@/utils/envios";
 import { medirAgregarAlCarrito } from "@/utils/analytics";
 
 interface ItemCarrito {
@@ -911,7 +911,14 @@ export default function Home() {
             ) : (
               <>
                 <div className="naya-cart__free">
-                  <EnvioGratisMeta total={totalPrecioCarrito} />
+                  <p>
+                    {totalPrecioCarrito >= ENVIO_GRATIS_DESDE
+                      ? "¡Tu pedido tiene envío gratis!"
+                      : <>Te faltan <strong>${(ENVIO_GRATIS_DESDE - totalPrecioCarrito).toLocaleString("es-CO")}</strong> para el envío gratis</>}
+                  </p>
+                  <div className="naya-cart__free-bar" aria-hidden="true">
+                    <span style={{ width: `${Math.min(100, (totalPrecioCarrito / ENVIO_GRATIS_DESDE) * 100)}%` }} />
+                  </div>
                 </div>
                 <ul className="naya-cart__items">
                   {carrito.map((item) => (

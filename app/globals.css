@@ -3649,6 +3649,9 @@ div.naya-co__option { cursor: default; }
 
 /* ── Carrito: progreso hacia envío gratis ── */
 .naya-cart__free { padding: 12px 20px 14px; border-bottom: 1px solid #e6e0d6; font-size: 13px; color: #0b3a3c; }
+.naya-cart__free p { margin: 0 0 8px; }
+.naya-cart__free-bar { height: 5px; border-radius: 99px; background: #e6e0d6; overflow: hidden; }
+.naya-cart__free-bar span { display: block; height: 100%; background: #0b3a3c; border-radius: inherit; transition: width .3s ease; }
 
 /* Kits: la foto completa (es vertical 4:5), sin cortar tapas ni frascos */
 .naya-line__media {
@@ -5410,43 +5413,3 @@ body:has(.nieve) .naya-line__price strong { color: #b82222; }
 body:has(.nieve) .naya-card__add { background: #0d0d0d; border-color: #0d0d0d; color: #f3d58a; }
 body:has(.nieve) .naya-card__add:hover { background: #b82222; border-color: #b82222; color: #fff; }
 body:has(.nieve) .naya-card:hover .naya-card__media { box-shadow: 0 0 0 2px #f3d58a; }
-
-/* --- Meta de envío gratis (carrito y checkout) --- */
-.egm { color: #0b3a3c; font-size: 13.5px; }
-.egm > p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 10px; }
-.egm > p strong { color: #b86b2e; }
-.egm__barra {
-  position: relative;
-  height: 10px;
-  border-radius: 99px;
-  background: #ece5d9;
-}
-.egm__barra span {
-  position: relative;
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #0b3a3c, #2f7a5b);
-  background-size: 200% 100%;
-  animation: egm-corre 2.2s linear infinite;
-  transition: width 0.5s ease;
-}
-.egm__camion {
-  position: absolute;
-  right: -10px;
-  top: 50%;
-  padding: 3px;
-  width: 24px;
-  height: 24px;
-  border: 2px solid #0b3a3c;
-  border-radius: 50%;
-  background: #fff;
-  color: #0b3a3c;
-  transform: translateY(-50%);
-}
-@keyframes egm-corre { from { background-position: 0 0; } to { background-position: -200% 0; } }
-.egm__meta { display: flex; justify-content: space-between; margin: 8px 0 0 !important; color: #7a7469; font-size: 11.5px; }
-.egm--listo > p { color: #2f6b45; font-weight: 600; }
-.egm--listo > p strong { color: #2f6b45; }
-.egm--listo .egm__barra span { background: linear-gradient(90deg, #2f6b45, #f3c84b, #2f6b45); background-size: 200% 100%; }
-.naya-co__section .egm { margin-top: 12px; }
