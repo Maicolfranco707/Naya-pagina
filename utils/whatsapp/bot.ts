@@ -15,6 +15,8 @@ export interface MensajeEntrante {
   tipo: string;
   texto: string | null;
   imagenId?: string | null;
+  /** Anuncio de Facebook/Instagram desde el que llegó el cliente (si aplica). */
+  anuncio?: { titulo: string | null; texto: string | null; url: string | null } | null;
 }
 
 type BloqueContenido =
@@ -116,11 +118,14 @@ export async function atenderMensaje(entrante: MensajeEntrante) {
     .single();
 
   const esImagen = entrante.tipo === "image" && !!entrante.imagenId;
-  const texto = esImagen
+  const contextoAnuncio = entrante.anuncio
+    ? `(El cliente llegó desde un anuncio de Facebook/Instagram${entrante.anuncio.titulo ? `: "${entrante.anuncio.titulo}"` : ""}${entrante.anuncio.texto ? `. Texto del anuncio: "${entrante.anuncio.texto.slice(0, 500)}"` : ""}${entrante.anuncio.url ? `. Link: ${entrante.anuncio.url}` : ""})\n`
+    : "";
+  const texto = contextoAnuncio + (esImagen
     ? `(El cliente envió una foto)${entrante.texto?.trim() ? ` ${entrante.texto.trim()}` : ""}`
     : entrante.texto?.trim()
       || (entrante.tipo === "audio" ? "(El cliente envió una nota de voz)"
-        : `(El cliente envió un mensaje de tipo ${entrante.tipo})`);
+        : `(El cliente envió un mensaje de tipo ${entrante.tipo})`));
 
   // Guardar el mensaje; si ya existía (Meta reintenta), no responder dos veces
   const { error: errorGuardar } = await supabase
