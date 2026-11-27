@@ -911,12 +911,7 @@ export default function Home() {
             ) : (
               <>
                 <div className="naya-cart__free">
-                  <EnvioGratisMeta
-                    total={totalPrecioCarrito}
-                    productos={productos}
-                    idsEnCarrito={carrito.map((item) => item.producto.id)}
-                    onAgregar={(producto) => agregarAlCarrito(producto, 1)}
-                  />
+                  <EnvioGratisMeta total={totalPrecioCarrito} />
                 </div>
                 <ul className="naya-cart__items">
                   {carrito.map((item) => (

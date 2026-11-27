@@ -11,7 +11,6 @@ import { WHATSAPP_NUMBER } from "@/utils/contacto";
 import { COLUMNAS_PERFIL, DEPARTAMENTOS, type PerfilCliente } from "@/utils/cuenta-cliente";
 import { cotizarEnvio } from "@/utils/envios";
 import EnvioGratisMeta from "@/components/shop/EnvioGratisMeta";
-import { agregarAlCarritoGuardado } from "@/utils/catalogo";
 import type { Producto } from "@/utils/productos";
 
 interface CartItem {
@@ -124,7 +123,6 @@ export default function CheckoutPage() {
   const [guardarDatos, setGuardarDatos] = useState(true);
   const [resumenAbierto, setResumenAbierto] = useState(false);
   const [finalAbierto, setFinalAbierto] = useState(false);
-  const [catalogo, setCatalogo] = useState<Producto[]>([]);
   const [codigoCupon, setCodigoCupon] = useState("");
   const [cupon, setCupon] = useState<{ code: string; discount: number } | null>(null);
   const [mensajeCupon, setMensajeCupon] = useState("");
@@ -157,9 +155,8 @@ export default function CheckoutPage() {
       try {
         const response = await fetch("/api/productos");
         if (response.ok) {
-          const productos = await response.json() as Producto[];
-          if (activo) setCatalogo(productos);
-          const porId = new Map(productos.map((producto) => [producto.id, producto]));
+          const catalogo = await response.json() as Producto[];
+          const porId = new Map(catalogo.map((producto) => [producto.id, producto]));
           const disponibles = guardados.filter((item) => porId.has(item.id));
           if (disponibles.length < guardados.length) {
             setAviso("Quitamos del pedido productos que ya no están disponibles.");
@@ -385,11 +382,6 @@ export default function CheckoutPage() {
       .filter((item) => item.cantidad > 0));
   };
 
-  const agregarSugerido = (producto: Producto) => {
-    agregarAlCarritoGuardado(producto);
-    setItems((actual) => [...actual, { id: producto.id, nombre: producto.nombre.trim(), precio: producto.precio, cantidad: 1, imagen: producto.imagen }]);
-  };
-
   const resumen = (
     <>
       <ul className="naya-co-items">
@@ -566,12 +558,7 @@ export default function CheckoutPage() {
                 <strong>{envio.gratis ? "Gratis" : pesos(costoEnvio)}</strong>
               </div>
             </div>
-            <EnvioGratisMeta
-              total={subtotal - descuento}
-              productos={catalogo}
-              idsEnCarrito={items.map((item) => item.id)}
-              onAgregar={agregarSugerido}
-            />
+            <EnvioGratisMeta total={subtotal - descuento} />
           </section>
 
           <section className="naya-co__section">
