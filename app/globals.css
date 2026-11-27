@@ -5050,3 +5050,100 @@ a.nh-mega__title:hover { color: #b86b2e; }
 .tarjeta-clic:hover .tarjeta-link { text-decoration: underline; text-underline-offset: 3px; }
 .tarjeta-clic .tarjeta-link:focus-visible { outline: none; }
 .tarjeta-clic:has(.tarjeta-link:focus-visible) { outline: 2px solid #b86b2e; outline-offset: 3px; }
+
+/* ===== Campaña Black Friday + Navidad (utils/promo.ts) ===== */
+.nh-announcement--campana {
+  background: #111;
+  color: #f3d58a;
+}
+.naya-card__media { position: relative; }
+.naya-card__sale {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #111;
+  color: #f3d58a;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.naya-card__price del,
+.pd__price del,
+.naya-amp__buy del {
+  margin-left: 8px;
+  color: #8a8f8b;
+  font-size: 0.82em;
+  font-weight: 500;
+}
+.pd__sale {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #111;
+  color: #f3d58a;
+  font-size: 12px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+.naya-promo--campana {
+  background:
+    radial-gradient(circle at 78% 30%, rgba(184, 34, 34, 0.35), transparent 45%),
+    radial-gradient(circle at 15% 85%, rgba(31, 92, 60, 0.45), transparent 50%),
+    #0d0d0d;
+  color: #fbf7ef;
+}
+.naya-promo--campana .naya-promo__eyebrow,
+.naya-promo--campana .naya-promo__title span,
+.naya-promo--campana .naya-promo__code em { color: #f3d58a; }
+.naya-promo--campana .naya-promo__code { border-color: #f3d58a; cursor: default; }
+.naya-promo--campana .naya-promo__code span { font-size: clamp(18px, 1.9vw, 30px); letter-spacing: 0.01em; }
+.naya-promo--campana .naya-promo__cta,
+.naya-promo--campana .naya-promo__sticker { background: #b82222; }
+.naya-promo--campana .naya-promo__cta:hover { background: #9c1b1b; }
+.naya-promo--campana .naya-promo__tape { background: #f3d58a; color: #111; }
+.naya-promo--campana .naya-promo__tape span::after { color: #b82222; }
+.naya-promo__snow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.naya-promo__snow span {
+  position: absolute;
+  top: -10%;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  animation: naya-nieve 9s linear infinite;
+}
+.naya-promo__snow span:nth-child(3n) { font-size: 8px; animation-duration: 12s; }
+.naya-promo__snow span:nth-child(4n) { font-size: 15px; animation-duration: 7s; color: rgba(243, 213, 138, 0.6); }
+.naya-promo__snow span:nth-child(1) { left: 5%; animation-delay: -0.0s; }
+.naya-promo__snow span:nth-child(2) { left: 42%; animation-delay: -1.3s; }
+.naya-promo__snow span:nth-child(3) { left: 79%; animation-delay: -2.6s; }
+.naya-promo__snow span:nth-child(4) { left: 16%; animation-delay: -3.9s; }
+.naya-promo__snow span:nth-child(5) { left: 53%; animation-delay: -5.2s; }
+.naya-promo__snow span:nth-child(6) { left: 90%; animation-delay: -6.5s; }
+.naya-promo__snow span:nth-child(7) { left: 27%; animation-delay: -7.8s; }
+.naya-promo__snow span:nth-child(8) { left: 64%; animation-delay: -0.1s; }
+.naya-promo__snow span:nth-child(9) { left: 1%; animation-delay: -1.4s; }
+.naya-promo__snow span:nth-child(10) { left: 38%; animation-delay: -2.7s; }
+.naya-promo__snow span:nth-child(11) { left: 75%; animation-delay: -4.0s; }
+.naya-promo__snow span:nth-child(12) { left: 12%; animation-delay: -5.3s; }
+.naya-promo__snow span:nth-child(13) { left: 49%; animation-delay: -6.6s; }
+.naya-promo__snow span:nth-child(14) { left: 86%; animation-delay: -7.9s; }
+.naya-promo__snow span:nth-child(15) { left: 23%; animation-delay: -0.2s; }
+.naya-promo__snow span:nth-child(16) { left: 60%; animation-delay: -1.5s; }
+.naya-promo__snow span:nth-child(17) { left: 97%; animation-delay: -2.8s; }
+.naya-promo__snow span:nth-child(18) { left: 34%; animation-delay: -4.1s; }
+@keyframes naya-nieve {
+  from { top: -8%; transform: rotate(0deg); }
+  to { top: 108%; transform: rotate(180deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .naya-promo__snow { display: none; }
+}

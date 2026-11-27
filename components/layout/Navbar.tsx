@@ -9,6 +9,7 @@ import { createSupabaseBrowserClient } from "@/utils/supabase/browser";
 import { WHATSAPP_NUMBER } from "@/utils/contacto";
 import { CATEGORIAS_TIENDA, categoriaTienda, urlProducto } from "@/utils/catalogo";
 import type { Producto } from "@/utils/productos";
+import { CAMPANA } from "@/utils/promo";
 
 interface NavbarProps {
   cartCount: number;
@@ -17,10 +18,13 @@ interface NavbarProps {
   onSearchChange?: (term: string) => void;
 }
 
+const ANUNCIO_WHATSAPP = "Recibe asesoría por WhatsApp";
 const ANUNCIOS = [
-  "10% OFF en tu primera compra con BIENVENIDA10",
+  CAMPANA.activa
+    ? `${CAMPANA.nombre.toUpperCase()}: ${CAMPANA.porcentaje}% OFF en toda la tienda · Regala NAYA esta Navidad`
+    : "10% OFF en tu primera compra con BIENVENIDA10",
   "Envío gratis en compras desde $150.000",
-  "Recibe asesoría por WhatsApp",
+  ANUNCIO_WHATSAPP,
 ];
 
 function getCustomerName(user: User | null) {
@@ -100,9 +104,9 @@ export default function Navbar({ cartCount, onOpenCart, searchTerm, onSearchChan
 
   return (
     <>
-      <div className="nh-announcement" aria-live="polite">
-        {announcementIndex === 2 ? (
-          <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">{ANUNCIOS[2]}</a>
+      <div className={CAMPANA.activa ? "nh-announcement nh-announcement--campana" : "nh-announcement"} aria-live="polite">
+        {ANUNCIOS[announcementIndex] === ANUNCIO_WHATSAPP ? (
+          <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">{ANUNCIO_WHATSAPP}</a>
         ) : (
           <span key={announcementIndex}>{ANUNCIOS[announcementIndex]}</span>
         )}

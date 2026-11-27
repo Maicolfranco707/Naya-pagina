@@ -6,19 +6,25 @@ import { Check } from "lucide-react";
 import { useState } from "react";
 import { categoriaTienda, imagenDe, urlProducto } from "@/utils/catalogo";
 import type { Producto } from "@/utils/productos";
+import { descuentoDe } from "@/utils/promo";
 
 export default function ProductoCard({ producto, onAgregar }: { producto: Producto; onAgregar: (p: Producto) => void }) {
   const [agregado, setAgregado] = useState(false);
   const url = urlProducto(producto);
+  const descuento = descuentoDe(producto);
   return (
     <article className="naya-card product-card--hair tarjeta-clic">
       <Link href={url} className="naya-card__media" aria-hidden="true" tabIndex={-1}>
         <Image src={imagenDe(producto)} alt={producto.nombre} fill sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 22vw" className="object-cover" />
+        {descuento > 0 && <span className="naya-card__sale">-{descuento}%</span>}
       </Link>
       <div className="naya-card__info">
         <p className="naya-card__line">{categoriaTienda(producto)}</p>
         <h3><Link href={url} className="tarjeta-link">{producto.nombre.replace(/\s+/g, " ").trim()}</Link></h3>
-        <p className="naya-card__price">${producto.precio.toLocaleString("es-CO")}</p>
+        <p className="naya-card__price">
+          ${producto.precio.toLocaleString("es-CO")}
+          {producto.precioAntes && descuento > 0 && <del>${producto.precioAntes.toLocaleString("es-CO")}</del>}
+        </p>
       </div>
       <button
         type="button"

@@ -8,6 +8,7 @@ import { Check, ChevronRight, Minus, Plus, Truck } from "lucide-react";
 import ProductoCard from "@/components/shop/ProductoCard";
 import { agregarAlCarritoGuardado, categoriaTienda, imagenDe, INFO_PRODUCTOS } from "@/utils/catalogo";
 import type { Producto } from "@/utils/productos";
+import { CAMPANA, descuentoDe } from "@/utils/promo";
 import { medirVerProducto } from "@/utils/analytics";
 import Estrellas from "@/components/shop/Estrellas";
 import ResenasProducto from "@/components/shop/ResenasProducto";
@@ -83,7 +84,15 @@ export default function ProductoDetalle({ producto, relacionados, resenas = [] }
           {resenas.length > 0 && (
             <a href="#rv-title" className="pd__rating"><Estrellas valor={promedio(resenas)} tamano={15} /> {resenas.length} {resenas.length === 1 ? "reseña" : "reseñas"}</a>
           )}
-          <p className="pd__price">${producto.precio.toLocaleString("es-CO")} <small>COP</small></p>
+          <p className="pd__price">
+            ${producto.precio.toLocaleString("es-CO")} <small>COP</small>
+            {producto.precioAntes && producto.precioAntes > producto.precio && (
+              <>
+                <del>${producto.precioAntes.toLocaleString("es-CO")}</del>
+                <span className="pd__sale">-{descuentoDe(producto)}% {CAMPANA.activa ? CAMPANA.nombre : ""}</span>
+              </>
+            )}
+          </p>
           <p className="pd__short">{producto.descripcion}</p>
           <p className="pd__ship"><Truck size={16} aria-hidden="true" /> Envío gratis en compras desde $150.000</p>
 

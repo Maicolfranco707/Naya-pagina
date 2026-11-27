@@ -6,7 +6,7 @@ export async function obtenerProductos(): Promise<Producto[]> {
   try {
     const { data, error } = await createSupabaseServerClient()
       .from("products")
-      .select("id, category, name, description, details, price_cop, image_url")
+      .select("*")
       .eq("active", true)
       .order("id");
     if (error || !data) {
@@ -20,6 +20,7 @@ export async function obtenerProductos(): Promise<Producto[]> {
       descripcion: p.description,
       detalles: p.details ?? undefined,
       precio: p.price_cop,
+      precioAntes: p.regular_price_cop ?? undefined,
       imagen: p.image_url,
     }));
   } catch (error) {

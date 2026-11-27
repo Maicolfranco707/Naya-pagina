@@ -5,5 +5,7 @@ export interface Producto {
   descripcion: string;
   detalles?: string;
   precio: number;
+  /** Precio normal antes del descuento de temporada (se muestra tachado). */
+  precioAntes?: number;
   imagen: string;
 }

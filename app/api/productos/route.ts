@@ -8,7 +8,7 @@ export async function GET() {
     const supabase = createSupabaseServerClient();
     const { data, error } = await supabase
       .from("products")
-      .select("id, category, name, description, details, price_cop, image_url")
+      .select("*")
       .eq("active", true)
       .order("id");
 
@@ -24,6 +24,7 @@ export async function GET() {
       descripcion: product.description,
       detalles: product.details,
       precio: product.price_cop,
+      precioAntes: product.regular_price_cop ?? undefined,
       imagen: product.image_url,
     })));
   } catch (error) {

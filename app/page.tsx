@@ -8,6 +8,7 @@ import Navbar from "@/components/layout/Navbar";
 import NayaFooter from "@/components/layout/NayaFooter";
 import NayaWhatsAppButton from "@/components/layout/NayaWhatsAppButton";
 import PromoBanner from "@/components/home/PromoBanner";
+import { CAMPANA } from "@/utils/promo";
 import ProductoCard from "@/components/shop/ProductoCard";
 import { IDS_FAVORITOS, urlProducto } from "@/utils/catalogo";
 import { useRouter } from "next/navigation";
@@ -47,7 +48,14 @@ const AMPOLLETAS = [
 
 // El primer banner es la oferta (PromoBanner, hecho en código); los demás son imágenes.
 const imagenesHero: Array<{ id: number; promo?: boolean; mantequillas?: boolean; escritorio: string; celular: string; alt: string; busqueda: string }> = [
-  { id: 0, promo: true, escritorio: "", celular: "", alt: "10% OFF en tu primera compra con BIENVENIDA10", busqueda: "" },
+  {
+    id: 0,
+    promo: true,
+    escritorio: "",
+    celular: "",
+    alt: CAMPANA.activa ? `${CAMPANA.nombre}: ${CAMPANA.porcentaje}% OFF en toda la tienda` : "10% OFF en tu primera compra con BIENVENIDA10",
+    busqueda: "",
+  },
   {
     id: 1,
     escritorio: "/naya_foto/modelo3escritorio.png",
@@ -98,7 +106,7 @@ const kitsPromocionales = [
 ];
 
 const beneficiosFranja = [
-  "10% OFF en tu primera compra: BIENVENIDA10",
+  CAMPANA.activa ? `${CAMPANA.nombre}: ${CAMPANA.porcentaje}% OFF en toda la tienda` : "10% OFF en tu primera compra: BIENVENIDA10",
   "Envío gratis desde $150.000",
   "Hecho en Medellín",
   "Extractos botánicos",
@@ -556,6 +564,8 @@ export default function Home() {
             const kit = kitsPromocionales.find((item) => item.id === linea.kitId);
             if (!kit) return null;
             const productoKit = productos.find((producto) => producto.id === kit.id);
+            const precioKit = productoKit?.precio ?? kit.precio;
+            const precioKitAntes = productoKit?.precioAntes ?? kit.precioSeparado;
             return (
               <article key={linea.id} className={`naya-line naya-line--${linea.id} tarjeta-clic`}>
                 <div className="naya-line__media">
@@ -566,7 +576,7 @@ export default function Home() {
                     sizes="(max-width: 767px) 92vw, 44vw"
                     className="object-cover"
                   />
-                  <span className="naya-line__badge">Ahorras ${(kit.precioSeparado - kit.precio).toLocaleString("es-CO")}</span>
+                  <span className="naya-line__badge">Ahorras ${(kit.precioSeparado - precioKit).toLocaleString("es-CO")}</span>
                 </div>
                 <div className="naya-line__body">
                   <p className="naya-line__name">{linea.nombre}</p>
@@ -577,8 +587,8 @@ export default function Home() {
                   </ul>
                   <div className="naya-line__price">
                     <span>{kit.nombre}</span>
-                    <strong>${kit.precio.toLocaleString("es-CO")}</strong>
-                    <del>${kit.precioSeparado.toLocaleString("es-CO")}</del>
+                    <strong>${precioKit.toLocaleString("es-CO")}</strong>
+                    <del>${precioKitAntes.toLocaleString("es-CO")}</del>
                   </div>
                   <div className="naya-line__actions">
                     <button
@@ -678,7 +688,10 @@ export default function Home() {
                       </ul>
                       <p className="naya-amp__uso">{a.uso}</p>
                       <div className="naya-amp__buy">
-                        <strong>{producto ? `$${producto.precio.toLocaleString("es-CO")}` : "$18.000"}</strong>
+                        <strong>
+                          {producto ? `$${producto.precio.toLocaleString("es-CO")}` : "$18.000"}
+                          {producto?.precioAntes && <del>${producto.precioAntes.toLocaleString("es-CO")}</del>}
+                        </strong>
                         {producto && (
                           <button type="button" onClick={() => { agregarAlCarrito(producto, 1); setCarritoAbierto(true); }}>
                             Agregar
