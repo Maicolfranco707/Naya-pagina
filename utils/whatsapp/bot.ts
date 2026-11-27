@@ -31,6 +31,20 @@ async function botEncendido() {
   return data ? data.value === true : true;
 }
 
+const esperar = (ms: number) => new Promise((resolver) => setTimeout(resolver, ms));
+
+/** Tiempo de "escribiendo…" según el largo del mensaje (entre 1,5 y 4 segundos). */
+function pausaEscribiendo(texto: string) {
+  return Math.min(4000, 1500 + texto.length * 25);
+}
+
+/** Separa la respuesta en párrafos para enviarlos como mensajes distintos (máximo 3). */
+function dividirEnBurbujas(texto: string) {
+  const partes = texto.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  if (partes.length <= 3) return partes;
+  return [...partes.slice(0, 2), partes.slice(2).join("\n\n")];
+}
+
 function horasDesdeAhora(horas: number) {
   return new Date(Date.now() + horas * 3600_000).toISOString();
 }
@@ -182,10 +196,16 @@ export async function atenderMensaje(entrante: MensajeEntrante) {
   respuesta = respuesta.replaceAll(ETIQUETA_ASESORA, "").replace(/\*\*(.+?)\*\*/g, "*$1*").trim()
     || "Una asesora te escribe muy pronto 🌿";
 
-  const idEnviado = await enviarTexto(entrante.waId, respuesta);
-  await supabase.from("whatsapp_messages").insert({
-    wa_id: entrante.waId, role: "assistant", content: respuesta, wa_message_id: idEnviado,
-  });
+  // Como una persona: hasta 3 mensajes cortos seguidos, con una pausa de "escribiendo…" antes de cada uno
+  const burbujas = dividirEnBurbujas(respuesta);
+  for (const [i, burbuja] of burbujas.entries()) {
+    if (i > 0) await marcarLeidoEscribiendo(entrante.mensajeId);
+    await esperar(pausaEscribiendo(burbuja));
+    const idEnviado = await enviarTexto(entrante.waId, burbuja);
+    await supabase.from("whatsapp_messages").insert({
+      wa_id: entrante.waId, role: "assistant", content: burbuja, wa_message_id: idEnviado,
+    });
+  }
 
   if (pideAsesora) {
     await supabase.from("whatsapp_conversations").update({
