@@ -9,6 +9,8 @@ import ProductoCard from "@/components/shop/ProductoCard";
 import { agregarAlCarritoGuardado, categoriaTienda, imagenDe, INFO_PRODUCTOS } from "@/utils/catalogo";
 import type { Producto } from "@/utils/productos";
 import { CAMPANA, descuentoDe } from "@/utils/promo";
+import GorroNavidad from "@/components/campana/GorroNavidad";
+import CuentaRegresiva from "@/components/campana/CuentaRegresiva";
 import { medirVerProducto } from "@/utils/analytics";
 import Estrellas from "@/components/shop/Estrellas";
 import ResenasProducto from "@/components/shop/ResenasProducto";
@@ -66,6 +68,7 @@ export default function ProductoDetalle({ producto, relacionados, resenas = [] }
         <div className="pd__gallery">
           <div className="pd__photo">
             <Image src={fotos[foto]} alt={nombre} fill sizes="(max-width: 860px) 100vw, 50vw" className="object-cover" priority />
+            <GorroNavidad className="gorro-navidad--detalle" />
           </div>
           {fotos.length > 1 && (
             <div className="pd__thumbs">
@@ -93,6 +96,7 @@ export default function ProductoDetalle({ producto, relacionados, resenas = [] }
               </>
             )}
           </p>
+          <CuentaRegresiva compacta />
           <p className="pd__short">{producto.descripcion}</p>
           <p className="pd__ship"><Truck size={16} aria-hidden="true" /> Envío gratis en compras desde $150.000</p>
 

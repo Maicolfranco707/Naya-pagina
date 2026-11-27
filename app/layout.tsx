@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 import Analytics from "@/components/layout/Analytics";
+import Nieve from "@/components/campana/Nieve";
+import SelloCampana from "@/components/campana/SelloCampana";
 
 // Textos: DM Sans (cálida y legible). Títulos: Fraunces (serif con carácter).
 const dmSans = DM_Sans({
@@ -46,6 +48,8 @@ export default function RootLayout({
     <html lang="es">
       <body className={`${dmSans.variable} ${fraunces.variable} font-sans`}>
         {children}
+        <Nieve />
+        <SelloCampana />
         <Analytics />
       </body>
     </html>

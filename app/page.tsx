@@ -9,6 +9,8 @@ import NayaFooter from "@/components/layout/NayaFooter";
 import NayaWhatsAppButton from "@/components/layout/NayaWhatsAppButton";
 import PromoBanner from "@/components/home/PromoBanner";
 import { CAMPANA } from "@/utils/promo";
+import GorroNavidad from "@/components/campana/GorroNavidad";
+import CuentaRegresiva from "@/components/campana/CuentaRegresiva";
 import ProductoCard from "@/components/shop/ProductoCard";
 import { IDS_FAVORITOS, urlProducto } from "@/utils/catalogo";
 import { useRouter } from "next/navigation";
@@ -539,6 +541,8 @@ export default function Home() {
         </div>
       </section>
 
+      <CuentaRegresiva onComprar={() => verCategoria("Todos")} />
+
       <div className="naya-marquee" aria-label="Por qué comprar en NAYA">
         <div className="naya-marquee__track">
           {[0, 1].map((copia) => (
@@ -569,6 +573,7 @@ export default function Home() {
             return (
               <article key={linea.id} className={`naya-line naya-line--${linea.id} tarjeta-clic`}>
                 <div className="naya-line__media">
+                  <GorroNavidad className="gorro-navidad--foto" />
                   <Image
                     src={kit.imagen}
                     alt={kit.nombre}
@@ -679,6 +684,7 @@ export default function Home() {
                   <article className="naya-amp__card tarjeta-clic" key={a.id}>
                     <div className="naya-amp__photo">
                       <Image src={a.foto} alt={`Ampolleta de ${a.nombre} NAYA`} fill sizes="(max-width: 767px) 90vw, 360px" className="object-cover" style={{ objectPosition: "center 35%" }} />
+                      <GorroNavidad className="gorro-navidad--foto" />
                     </div>
                     <div className="naya-amp__info">
                       <p className="naya-amp__para">{a.para}</p>

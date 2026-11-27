@@ -10,6 +10,7 @@ import { WHATSAPP_NUMBER } from "@/utils/contacto";
 import { CATEGORIAS_TIENDA, categoriaTienda, urlProducto } from "@/utils/catalogo";
 import type { Producto } from "@/utils/productos";
 import { CAMPANA } from "@/utils/promo";
+import Guirnalda from "@/components/campana/Guirnalda";
 
 interface NavbarProps {
   cartCount: number;
@@ -232,6 +233,7 @@ export default function Navbar({ cartCount, onOpenCart, searchTerm, onSearchChan
             </Link>
           </nav>
         )}
+        <Guirnalda />
       </header>
     </>
   );
