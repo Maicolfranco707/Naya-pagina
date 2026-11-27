@@ -1,15 +1,17 @@
 import type { Producto } from "@/utils/productos";
 
 /**
- * Campaña de temporada (Black Friday + Navidad).
+ * Campaña de temporada (Black Friday + Navidad), hasta el 30 de noviembre de 2026.
  * Los precios con descuento viven en Supabase: products.price_cop es el precio que se cobra
- * y products.regular_price_cop el precio normal tachado. Para terminar la campaña:
- * 1) en Supabase: update products set price_cop = regular_price_cop, regular_price_cop = null
- *    where regular_price_cop is not null;
- * 2) aquí: activa = false.
+ * y products.regular_price_cop el precio normal tachado. Un job de pg_cron
+ * (supabase/migrations/20261127_black_friday.sql) devuelve los precios normales al terminar,
+ * y el cupón BIENVENIDA10 vuelve a funcionar el 1 de diciembre (coupons.starts_at).
+ * La temática de la página se apaga sola con `hasta`.
  */
+const HASTA = new Date("2026-12-01T00:00:00-05:00");
+
 export const CAMPANA = {
-  activa: true,
+  activa: Date.now() < HASTA.getTime(),
   nombre: "Black Friday",
   porcentaje: 15,
 };

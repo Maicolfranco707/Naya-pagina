@@ -110,7 +110,7 @@ export default function ProductoDetalle({ producto, relacionados, resenas = [] }
           {agregado && (
             <p className="pd__added"><Check size={16} aria-hidden="true" /> Agregado al carrito. <Link href="/checkout">Ir a pagar</Link></p>
           )}
-          <p className="pd__coupon">10% OFF en tu primera compra con el código <strong>BIENVENIDA10</strong>.</p>
+          {!CAMPANA.activa && <p className="pd__coupon">10% OFF en tu primera compra con el código <strong>BIENVENIDA10</strong>.</p>}
 
           <div className="pd__acc">
             {secciones.map((s) => (
