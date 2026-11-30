@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/utils/supabase/server";
 import { limitarSolicitudes } from "@/utils/rate-limit";
+import { sendOrderPlacedEmails } from "@/utils/email/order-emails";
 
 export const runtime = "nodejs";
 
@@ -61,6 +62,16 @@ export async function POST(request: Request) {
         { error: "No se pudo guardar el pedido. Verifica el catálogo y vuelve a intentar." },
         { status: 400 }
       );
+    }
+
+    // Los pedidos por transferencia no pasan por Wompi: el aviso a la tienda y al cliente sale aquí.
+    // (Los de Wompi se avisan cuando el webhook confirma el pago.)
+    if (body.paymentProvider === "whatsapp" && data?.id) {
+      try {
+        await sendOrderPlacedEmails(String(data.id));
+      } catch (error) {
+        console.error("No se pudo enviar el correo del pedido:", error instanceof Error ? error.message : error);
+      }
     }
 
     return NextResponse.json(data, { status: 201 });

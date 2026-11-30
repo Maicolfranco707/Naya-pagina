@@ -68,7 +68,7 @@ function productImageUrl(imagePath: string | null) {
 }
 
 // Enlace de WhatsApp para que NAYA le envíe al cliente la confirmación con un toque.
-function whatsappClienteUrl(order: OrderEmailData) {
+function whatsappClienteUrl(order: OrderEmailData, pagado = true) {
   let phone = order.customer_phone.replace(/\D/g, "");
   if (phone.length === 10 && phone.startsWith("3")) phone = `57${phone}`;
   if (phone.length < 10) return null;
@@ -80,25 +80,25 @@ function whatsappClienteUrl(order: OrderEmailData) {
   const message = [
     `¡Hola ${firstName}! Te escribimos de NAYA Cosmética Natural 🌿`,
     "",
-    `Confirmamos tu pago del pedido ${orderNumber(order.reference)}:`,
+    pagado ? `Confirmamos tu pago del pedido ${orderNumber(order.reference)}:` : `Recibimos tu pedido ${orderNumber(order.reference)}:`,
     items,
     `Envío: ${order.shipping_cop === 0 ? "Gratis" : formatCop(order.shipping_cop)}`,
     `Total: ${formatCop(order.total_cop)}`,
     "",
     `Lo enviaremos a: ${order.shipping_address}${order.shipping_apartment ? `, ${order.shipping_apartment}` : ""}, ${order.shipping_city}.`,
-    "Te avisaremos cuando salga tu pedido. ¡Gracias por tu compra!",
+    pagado ? "Te avisaremos cuando salga tu pedido. ¡Gracias por tu compra!" : "Ya te paso los datos para la transferencia y apenas la confirmemos preparamos tu pedido.",
   ].join("\n");
 
   return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
 
-function whatsappBotonHtml(order: OrderEmailData) {
-  const url = whatsappClienteUrl(order);
+function whatsappBotonHtml(order: OrderEmailData, pagado = true) {
+  const url = whatsappClienteUrl(order, pagado);
   if (!url) return "";
   return `
         <div style="margin:0 0 22px;padding:16px;background:#eef6ef;border-radius:8px;text-align:center">
-          <p style="margin:0 0 10px;font-size:13px;color:#213a35">Envíale la confirmación al cliente por WhatsApp (mensaje listo, solo toca enviar):</p>
-          <a href="${escapeHtml(url)}" style="display:inline-block;background:#25d366;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;font-size:14px">Enviar confirmación por WhatsApp</a>
+          <p style="margin:0 0 10px;font-size:13px;color:#213a35">${pagado ? "Envíale la confirmación al cliente por WhatsApp" : "Escríbele al cliente por WhatsApp para coordinar la transferencia"} (mensaje listo, solo toca enviar):</p>
+          <a href="${escapeHtml(url)}" style="display:inline-block;background:#25d366;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;font-size:14px">${pagado ? "Enviar confirmación por WhatsApp" : "Escribir al cliente por WhatsApp"}</a>
         </div>`;
 }
 
@@ -254,20 +254,24 @@ async function loadOrder(orderId: string): Promise<OrderEmailData> {
   };
 }
 
+/** Pedido por transferencia (WhatsApp): aviso al cliente y a la tienda apenas se crea. */
 export async function sendOrderPlacedEmails(orderId: string) {
   const order = await loadOrder(orderId);
-  const subject = `Recibimos tu pedido ${orderNumber(order.reference)} | NAYA`;
-  const intro = order.payment_provider === "wompi"
-    ? "Recibimos tu pedido. El pago está pendiente de confirmación."
-    : "Recibimos tu pedido. Nuestro equipo coordinará contigo la transferencia por WhatsApp.";
+  const intro = "Recibimos tu pedido. Nuestro equipo coordinará contigo la transferencia por WhatsApp.";
   const html = orderHtml(order, "Pedido recibido", intro);
   const text = orderText(order, "Pedido recibido", intro);
   const notificationEmail = process.env.STORE_NOTIFICATION_EMAIL;
 
   const results = await Promise.allSettled([
-    sendOnce(`order-placed:${order.id}:customer`, order.customer_email, subject, html, text),
+    sendOnce(`order-placed:${order.id}:customer`, order.customer_email, `Recibimos tu pedido ${orderNumber(order.reference)} | NAYA`, html, text),
     ...(notificationEmail
-      ? [sendOnce(`order-placed:${order.id}:store`, notificationEmail, `Nuevo pedido ${orderNumber(order.reference)} · ${formatCop(order.total_cop)} | NAYA`, html, text)]
+      ? [sendOnce(
+          `order-placed:${order.id}:store`,
+          notificationEmail,
+          `Nuevo pedido por WhatsApp ${orderNumber(order.reference)} · ${formatCop(order.total_cop)} | NAYA`,
+          orderHtml(order, "Nuevo pedido por transferencia", "Este cliente va a pagar por transferencia: confirma el pago por WhatsApp y márcalo en el admin.", whatsappBotonHtml(order, false)),
+          `${text}${whatsappClienteUrl(order, false) ? `\n\nEscribirle por WhatsApp: ${whatsappClienteUrl(order, false)}` : ""}`,
+        )]
       : []),
   ]);
 
