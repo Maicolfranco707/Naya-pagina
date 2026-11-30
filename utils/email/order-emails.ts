@@ -254,32 +254,23 @@ async function loadOrder(orderId: string): Promise<OrderEmailData> {
   };
 }
 
-/** Pedido por transferencia (WhatsApp): aviso al cliente y a la tienda apenas se crea. */
+/** Pedido por transferencia (WhatsApp): aviso solo a la tienda apenas se crea (al cliente se le cobra por WhatsApp). */
 export async function sendOrderPlacedEmails(orderId: string) {
-  const order = await loadOrder(orderId);
-  const intro = "Recibimos tu pedido. Nuestro equipo coordinará contigo la transferencia por WhatsApp.";
-  const html = orderHtml(order, "Pedido recibido", intro);
-  const text = orderText(order, "Pedido recibido", intro);
   const notificationEmail = process.env.STORE_NOTIFICATION_EMAIL;
-
-  const results = await Promise.allSettled([
-    sendOnce(`order-placed:${order.id}:customer`, order.customer_email, `Recibimos tu pedido ${orderNumber(order.reference)} | NAYA`, html, text),
-    ...(notificationEmail
-      ? [sendOnce(
-          `order-placed:${order.id}:store`,
-          notificationEmail,
-          `Nuevo pedido por WhatsApp ${orderNumber(order.reference)} · ${formatCop(order.total_cop)} | NAYA`,
-          orderHtml(order, "Nuevo pedido por transferencia", "Este cliente va a pagar por transferencia: confirma el pago por WhatsApp y márcalo en el admin.", whatsappBotonHtml(order, false)),
-          `${text}${whatsappClienteUrl(order, false) ? `\n\nEscribirle por WhatsApp: ${whatsappClienteUrl(order, false)}` : ""}`,
-        )]
-      : []),
-  ]);
-
-  for (const result of results) {
-    if (result.status === "rejected") {
-      console.error("Order placed email failed:", result.reason instanceof Error ? result.reason.message : "unknown error");
-    }
+  if (!notificationEmail) {
+    throw new Error("Falta configurar STORE_NOTIFICATION_EMAIL para enviar el aviso del pedido.");
   }
+
+  const order = await loadOrder(orderId);
+  const text = orderText(order, "Nuevo pedido por transferencia", "Este cliente va a pagar por transferencia.");
+  const urlCliente = whatsappClienteUrl(order, false);
+  await sendOnce(
+    `order-placed:${order.id}:store`,
+    notificationEmail,
+    `Nuevo pedido por WhatsApp ${orderNumber(order.reference)} · ${formatCop(order.total_cop)} | NAYA`,
+    orderHtml(order, "Nuevo pedido por transferencia", "Este cliente va a pagar por transferencia: cóbrale por WhatsApp desde el admin y márcalo como pagado cuando llegue la plata.", whatsappBotonHtml(order, false)),
+    `${text}${urlCliente ? `\n\nEscribirle por WhatsApp: ${urlCliente}` : ""}`,
+  );
 }
 
 export async function sendPaymentApprovedEmails(orderId: string) {
