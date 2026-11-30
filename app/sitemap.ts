@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
 import { slugProducto } from "@/utils/catalogo";
 import { obtenerProductos } from "@/utils/productos-servidor";
-
-const SITIO = (process.env.NEXT_PUBLIC_SITE_URL || "https://naya-pagina.vercel.app").replace(/\/$/, "");
+import { SITIO } from "@/utils/sitio";
 
 export const revalidate = 3600;
 

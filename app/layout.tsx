@@ -4,6 +4,7 @@ import "./globals.css";
 import Analytics from "@/components/layout/Analytics";
 import Nieve from "@/components/campana/Nieve";
 import SelloCampana from "@/components/campana/SelloCampana";
+import { SITIO } from "@/utils/sitio";
 
 // Textos: DM Sans (cálida y legible). Títulos: Fraunces (serif con carácter).
 const dmSans = DM_Sans({
@@ -16,7 +17,6 @@ const fraunces = Fraunces({
   variable: "--font-display",
 });
 
-const SITIO = (process.env.NEXT_PUBLIC_SITE_URL || "https://naya-pagina.vercel.app").replace(/\/$/, "");
 const DESCRIPCION = "Cosmética natural para tu cabello y tu piel: shampoos de romero y cayena, ampolletas y mantequillas corporales. Hecho en Medellín, envíos a toda Colombia.";
 
 export const metadata: Metadata = {

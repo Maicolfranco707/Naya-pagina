@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const SITIO = (process.env.NEXT_PUBLIC_SITE_URL || "https://naya-pagina.vercel.app").replace(/\/$/, "");
+import { SITIO } from "@/utils/sitio";
 
 export default function robots(): MetadataRoute.Robots {
   return {

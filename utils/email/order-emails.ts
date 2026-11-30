@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { createSupabaseAdminClient } from "@/utils/supabase/server";
+import { SITIO } from "@/utils/sitio";
 
 interface OrderEmailData {
   id: string;
@@ -55,12 +56,7 @@ function productImageUrl(imagePath: string | null) {
 
   if (/^https?:\/\//i.test(imagePath)) return imagePath;
 
-  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL
-    || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
-  if (!configuredSiteUrl) {
-    throw new Error("Configura NEXT_PUBLIC_SITE_URL para incluir imágenes en los correos.");
-  }
-  const imageUrl = new URL(imagePath, configuredSiteUrl);
+  const imageUrl = new URL(imagePath, SITIO);
   if (imageUrl.protocol !== "https:" && imageUrl.protocol !== "http:") {
     throw new Error(`URL de imagen de producto no válida: ${imagePath}`);
   }

@@ -2,8 +2,7 @@ import { INFO_PRODUCTOS, urlProducto } from "@/utils/catalogo";
 import { ENVIO_ANTIOQUIA, ENVIO_GRATIS_DESDE, ENVIO_NACIONAL } from "@/utils/envios";
 import { obtenerProductos } from "@/utils/productos-servidor";
 import { CAMPANA } from "@/utils/promo";
-
-const SITIO = (process.env.NEXT_PUBLIC_SITE_URL || "https://naya-pagina.vercel.app").replace(/\/$/, "");
+import { SITIO } from "@/utils/sitio";
 
 function pesos(valor: number) {
   return `$${valor.toLocaleString("es-CO")}`;

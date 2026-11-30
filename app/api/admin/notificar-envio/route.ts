@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/utils/supabase/server";
 import { deliverEmail } from "@/utils/email/order-emails";
 import { paginaRastreo } from "@/utils/transportadoras";
+import { SITIO } from "@/utils/sitio";
 
 function escapar(texto: string) {
   return texto.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
@@ -32,7 +33,6 @@ export async function POST(request: Request) {
   const transportadora = pedido.tracking_carrier && pedido.tracking_carrier !== "Otra" ? escapar(pedido.tracking_carrier) : "";
   const guia = escapar(pedido.tracking_number);
   const rastreo = paginaRastreo(pedido.tracking_carrier);
-  const sitio = process.env.NEXT_PUBLIC_SITE_URL || "https://naya-pagina.vercel.app";
 
   const html = `<!doctype html>
 <html lang="es">
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
         ${rastreo ? `<p><a href="${rastreo}" style="display:inline-block;background:#b86b2e;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;font-size:14px">Rastrear mi envío</a></p>
         <p style="color:#65726e;font-size:13px">En la página de la transportadora busca la opción de rastreo y pega tu número de guía.</p>` : ""}
         <p style="color:#65726e;font-size:13px">Si tienes alguna pregunta, responde este correo o escríbenos por WhatsApp. ¡Gracias por comprar en NAYA!</p>
-        <p style="margin-bottom:0;font-size:12px;color:#9aa5a1"><a href="${sitio}/envios" style="color:#9aa5a1">Envíos, cambios y devoluciones</a></p>
+        <p style="margin-bottom:0;font-size:12px;color:#9aa5a1"><a href="${SITIO}/envios" style="color:#9aa5a1">Envíos, cambios y devoluciones</a></p>
       </div>
     </div>
   </body>
