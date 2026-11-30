@@ -5405,11 +5405,11 @@ a.nh-mega__title:hover { color: #b86b2e; }
 @keyframes sello-gira { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg) scale(1.05); } }
 @media (max-width: 640px) { .sello-campana { width: 66px; height: 66px; left: 12px; bottom: 16px; } .sello-campana strong { font-size: 18px; } }
 
-/* --- Estilo Black Friday en tarjetas (solo mientras cae la nieve) --- */
-body:has(.nieve) .naya-card__price:has(del),
-body:has(.nieve) .pd__price:has(del),
-body:has(.nieve) .naya-amp__buy strong:has(del),
-body:has(.nieve) .naya-line__price strong { color: #b82222; }
-body:has(.nieve) .naya-card__add { background: #0d0d0d; border-color: #0d0d0d; color: #f3d58a; }
-body:has(.nieve) .naya-card__add:hover { background: #b82222; border-color: #b82222; color: #fff; }
-body:has(.nieve) .naya-card:hover .naya-card__media { box-shadow: 0 0 0 2px #f3d58a; }
+/* --- Estilo Black Friday en tarjetas (solo mientras está la barra de Black Friday) --- */
+body:has(.nh-announcement--campana) .naya-card__price:has(del),
+body:has(.nh-announcement--campana) .pd__price:has(del),
+body:has(.nh-announcement--campana) .naya-amp__buy strong:has(del),
+body:has(.nh-announcement--campana) .naya-line__price strong { color: #b82222; }
+body:has(.nh-announcement--campana) .naya-card__add { background: #0d0d0d; border-color: #0d0d0d; color: #f3d58a; }
+body:has(.nh-announcement--campana) .naya-card__add:hover { background: #b82222; border-color: #b82222; color: #fff; }
+body:has(.nh-announcement--campana) .naya-card:hover .naya-card__media { box-shadow: 0 0 0 2px #f3d58a; }

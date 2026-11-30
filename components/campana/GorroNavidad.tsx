@@ -1,8 +1,8 @@
-import { CAMPANA } from "@/utils/promo";
+import { NAVIDAD } from "@/utils/promo";
 
-/** Gorro de Navidad decorativo para las tarjetas de producto durante la campaña. */
+/** Gorro de Navidad decorativo para las tarjetas de producto en temporada navideña. */
 export default function GorroNavidad({ className = "" }: { className?: string }) {
-  if (!CAMPANA.activa) return null;
+  if (!NAVIDAD.activa) return null;
   return (
     <svg className={`gorro-navidad ${className}`} viewBox="0 0 64 56" aria-hidden="true" focusable="false">
       <path d="M8 44 C10 26 22 10 40 8 C50 7 56 14 58 24 C54 18 48 16 44 20 C40 26 44 36 48 44 Z" fill="#c62828" />
