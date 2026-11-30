@@ -555,7 +555,7 @@ export default function AdminPage() {
                   <div className="flex flex-wrap items-center gap-3">
                     <span className={`px-2 py-1 text-xs ${pedido.payment_status === "approved" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>Pago: {ESTADOS_PAGO[pedido.payment_status] ?? etiquetaEstado(pedido.payment_status)}</span>
                     {pedido.payment_provider === "whatsapp" && pedido.payment_status === "pending" && enlaceCobro(pedido, datosTransferencia) && (
-                      <a href={enlaceCobro(pedido, datosTransferencia) ?? undefined} target="_blank" rel="noreferrer" className="bg-[#25d366] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1ebe5a]">
+                      <a href={enlaceCobro(pedido, datosTransferencia) ?? undefined} target={enlaceCobro(pedido, datosTransferencia)?.startsWith("https") ? "_blank" : undefined} rel="noreferrer" className="bg-[#25d366] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1ebe5a]">
                         Cobrar por WhatsApp
                       </a>
                     )}

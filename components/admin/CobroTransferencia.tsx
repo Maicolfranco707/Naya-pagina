@@ -39,12 +39,20 @@ function mensajeCobro(pedido: PedidoCobro, datos: string) {
   ].join("\n");
 }
 
-/** Link de WhatsApp al cliente con el mensaje de cobro listo, o null si el celular no sirve. */
+/**
+ * Link de WhatsApp al cliente con el mensaje de cobro listo, o null si el celular no sirve.
+ * En Android abre directamente WhatsApp Business (com.whatsapp.w4b), aunque el celular tenga
+ * también el WhatsApp personal; si Business no está instalado, cae al link normal.
+ */
 export function enlaceCobro(pedido: PedidoCobro, datos: string) {
   let celular = pedido.customer_phone.replace(/\D/g, "");
   if (celular.length === 10 && celular.startsWith("3")) celular = `57${celular}`;
   if (celular.length < 10) return null;
-  return `https://wa.me/${celular}?text=${encodeURIComponent(mensajeCobro(pedido, datos))}`;
+  const texto = encodeURIComponent(mensajeCobro(pedido, datos));
+  const normal = `https://wa.me/${celular}?text=${texto}`;
+  const esAndroid = typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
+  if (!esAndroid) return normal;
+  return `intent://send/?phone=${celular}&text=${texto}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=${encodeURIComponent(normal)};end`;
 }
 
 /** Datos para transferencias guardados en la tienda (store_settings). */
