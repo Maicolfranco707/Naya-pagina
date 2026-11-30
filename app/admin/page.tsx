@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import GuiaEnvio from "@/components/admin/GuiaEnvio";
+import { EditorDatosTransferencia, enlaceCobro, useDatosTransferencia } from "@/components/admin/CobroTransferencia";
 import { ESTADO_PEDIDO } from "@/utils/cuenta-cliente";
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
@@ -128,6 +129,7 @@ export default function AdminPage() {
   const [guardandoProducto, setGuardandoProducto] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
+  const [datosTransferencia, setDatosTransferencia] = useDatosTransferencia();
 
   useEffect(() => {
     let activo = true;
@@ -540,6 +542,7 @@ export default function AdminPage() {
           </section>
         ) : (
           <section className="mt-5 space-y-3">
+            <EditorDatosTransferencia datos={datosTransferencia} onGuardado={setDatosTransferencia} />
             <p className="mb-4 text-sm text-stone-500">Mostrando hasta los 100 pedidos más recientes.</p>
             {pedidosFiltrados.map((pedido) => (
               <article key={pedido.id} className="border border-stone-200 bg-white">
@@ -550,6 +553,11 @@ export default function AdminPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     <span className={`px-2 py-1 text-xs ${pedido.payment_status === "approved" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>Pago: {ESTADOS_PAGO[pedido.payment_status] ?? etiquetaEstado(pedido.payment_status)}</span>
+                    {pedido.payment_provider === "whatsapp" && pedido.payment_status === "pending" && enlaceCobro(pedido, datosTransferencia) && (
+                      <a href={enlaceCobro(pedido, datosTransferencia) ?? undefined} target="_blank" rel="noreferrer" className="bg-[#25d366] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1ebe5a]">
+                        Cobrar por WhatsApp
+                      </a>
+                    )}
                     {pedido.payment_provider === "whatsapp" && pedido.payment_status === "pending" && (
                       <button type="button" onClick={() => void confirmarPagoTransferencia(pedido)} className="bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">
                         Marcar como pagado
