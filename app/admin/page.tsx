@@ -138,7 +138,8 @@ export default function AdminPage() {
       try {
         const supabase = createSupabaseBrowserClient();
         const { data, error: authError } = await supabase.auth.getUser();
-        if (authError) throw authError;
+        // Sin sesión iniciada no es un error: solo se muestra el formulario de ingreso.
+        if (authError && authError.name !== "AuthSessionMissingError") throw authError;
         if (!data.user) {
           if (activo) setAccesoVerificado(true);
           return;
