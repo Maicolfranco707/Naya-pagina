@@ -14,6 +14,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // La dirección vieja (naya-pagina.vercel.app) lleva al dominio propio.
+  // Las rutas /api/ no se redirigen: ahí llegan los avisos de Wompi y WhatsApp.
+  async redirects() {
+    const desdeVercel = [{ type: "host" as const, value: "naya-pagina.vercel.app" }];
+    return [
+      { source: "/", has: desdeVercel, destination: "https://www.nayarenovacion.com/", permanent: true },
+      { source: "/:path((?!api/).+)", has: desdeVercel, destination: "https://www.nayarenovacion.com/:path", permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       {
