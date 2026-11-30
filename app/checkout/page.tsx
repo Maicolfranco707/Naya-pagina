@@ -10,6 +10,7 @@ import { createSupabaseBrowserClient } from "@/utils/supabase/browser";
 import { WHATSAPP_NUMBER } from "@/utils/contacto";
 import { COLUMNAS_PERFIL, DEPARTAMENTOS, type PerfilCliente } from "@/utils/cuenta-cliente";
 import { cotizarEnvio, ENVIO_GRATIS_DESDE } from "@/utils/envios";
+import { celularColombiano, documentoValido, ERROR_CELULAR, ERROR_DOCUMENTO } from "@/utils/validacion";
 import type { Producto } from "@/utils/productos";
 
 interface CartItem {
@@ -281,7 +282,13 @@ export default function CheckoutPage() {
   const unidades = items.reduce((suma, item) => suma + item.cantidad, 0);
 
   const cambiar = (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = event.target;
+    const { name } = event.target;
+    // Celular y cédula: solo números (y el + del indicativo en el celular)
+    const value = name === "identificacion"
+      ? event.target.value.replace(/\D/g, "").slice(0, 10)
+      : name === "telefono"
+        ? event.target.value.replace(/[^\d+ ]/g, "").slice(0, 16)
+        : event.target.value;
     setFormData((actual) => ({ ...actual, [name]: value }));
   };
 
@@ -289,6 +296,13 @@ export default function CheckoutPage() {
     event.preventDefault();
     if (items.length === 0) {
       setError("Tu carrito está vacío.");
+      return;
+    }
+    const celular = celularColombiano(formData.telefono);
+    const documento = documentoValido(formData.identificacion);
+    if (!documento || !celular) {
+      setError(!documento ? ERROR_DOCUMENTO : ERROR_CELULAR);
+      document.querySelector<HTMLInputElement>(`input[name="${!documento ? "identificacion" : "telefono"}"]`)?.focus();
       return;
     }
     setEnviando(true);
@@ -306,7 +320,7 @@ export default function CheckoutPage() {
           ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         },
         body: JSON.stringify({
-          customer: formData,
+          customer: { ...formData, telefono: celular, identificacion: documento },
           items: items.map(({ id, cantidad }) => ({ id, cantidad })),
           paymentProvider: metodoPago,
           couponCode: cupon?.code ?? null,
@@ -504,7 +518,7 @@ export default function CheckoutPage() {
             </div>
             <label className="naya-co__field">
               <span>Cédula o NIT</span>
-              <input name="identificacion" required inputMode="numeric" value={formData.identificacion} onChange={cambiar} />
+              <input name="identificacion" required inputMode="numeric" minLength={6} maxLength={10} value={formData.identificacion} onChange={cambiar} />
             </label>
             <label className="naya-co__field">
               <span>Dirección</span>
@@ -532,7 +546,10 @@ export default function CheckoutPage() {
             </div>
             <label className="naya-co__field">
               <span>Celular</span>
-              <input type="tel" name="telefono" required autoComplete="tel" placeholder="Para coordinar la entrega" value={formData.telefono} onChange={cambiar} />
+              <input type="tel" name="telefono" required autoComplete="tel" inputMode="tel" placeholder="Ej: 300 123 4567" value={formData.telefono} onChange={cambiar} aria-invalid={formData.telefono.trim() !== "" && !celularColombiano(formData.telefono)} />
+              {formData.telefono.trim() !== "" && !celularColombiano(formData.telefono) && (
+                <small className="naya-co__field-error">Debe tener 10 dígitos y empezar por 3.</small>
+              )}
             </label>
             {clienteId && (
               <label className="naya-co__check">

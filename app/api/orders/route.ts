@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/utils/supabase/server";
 import { limitarSolicitudes } from "@/utils/rate-limit";
 import { sendOrderPlacedEmails } from "@/utils/email/order-emails";
+import { celularColombiano, documentoValido, ERROR_CELULAR, ERROR_DOCUMENTO } from "@/utils/validacion";
 
 export const runtime = "nodejs";
 
@@ -32,6 +33,12 @@ export async function POST(request: Request) {
   ) {
     return NextResponse.json({ error: "Revisa los datos del pedido e intenta de nuevo." }, { status: 400 });
   }
+
+  const celular = celularColombiano(String(body.customer.telefono ?? ""));
+  const documento = documentoValido(String(body.customer.identificacion ?? ""));
+  if (!documento) return NextResponse.json({ error: ERROR_DOCUMENTO }, { status: 400 });
+  if (!celular) return NextResponse.json({ error: ERROR_CELULAR }, { status: 400 });
+  body.customer = { ...body.customer, telefono: celular, identificacion: documento };
 
   try {
     // Si el cliente inició sesión, el pedido queda ligado a su cuenta (orders.user_id = auth.uid()).
