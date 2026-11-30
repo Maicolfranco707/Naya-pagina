@@ -320,6 +320,28 @@ export default function AdminPage() {
     }
   };
 
+  const confirmarPagoTransferencia = async (pedido: Pedido) => {
+    if (!window.confirm(`¿Ya recibiste la transferencia de ${formatoPrecio(pedido.total_cop)} del pedido ${pedido.reference}? El cliente recibirá un correo de pago confirmado.`)) return;
+    setError("");
+    setMensaje("");
+    try {
+      const { data } = await createSupabaseBrowserClient().auth.getSession();
+      const respuesta = await fetch("/api/admin/confirmar-pago", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` },
+        body: JSON.stringify({ orderId: pedido.id }),
+      });
+      const resultado = await respuesta.json().catch(() => ({})) as { error?: string; correo?: boolean };
+      if (!respuesta.ok) throw new Error(resultado.error || "No se pudo confirmar el pago.");
+      setPedidos((actuales) => actuales.map((item) => item.id === pedido.id ? { ...item, payment_status: "approved", order_status: "processing" } : item));
+      setMensaje(resultado.correo
+        ? `Pago del pedido ${pedido.reference} confirmado. Le enviamos el correo al cliente.`
+        : `Pago del pedido ${pedido.reference} confirmado, pero no se pudo enviar el correo.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "No se pudo confirmar el pago.");
+    }
+  };
+
   const productosFiltrados = productos.filter((producto) =>
     `${producto.name} ${producto.category}`.toLowerCase().includes(busqueda.toLowerCase())
   );
@@ -528,6 +550,11 @@ export default function AdminPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     <span className={`px-2 py-1 text-xs ${pedido.payment_status === "approved" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>Pago: {ESTADOS_PAGO[pedido.payment_status] ?? etiquetaEstado(pedido.payment_status)}</span>
+                    {pedido.payment_provider === "whatsapp" && pedido.payment_status === "pending" && (
+                      <button type="button" onClick={() => void confirmarPagoTransferencia(pedido)} className="bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">
+                        Marcar como pagado
+                      </button>
+                    )}
                     <label className="flex items-center gap-2 text-xs text-stone-500">
                       Pedido
                       <span className="relative">

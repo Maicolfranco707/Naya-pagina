@@ -284,7 +284,10 @@ export async function sendOrderPlacedEmails(orderId: string) {
 
 export async function sendPaymentApprovedEmails(orderId: string) {
   const order = await loadOrder(orderId);
-  const intro = "Wompi confirmó tu pago. Estamos preparando tu pedido.";
+  const porTransferencia = order.payment_provider === "whatsapp";
+  const intro = porTransferencia
+    ? "Recibimos tu transferencia. Estamos preparando tu pedido."
+    : "Wompi confirmó tu pago. Estamos preparando tu pedido.";
   const html = orderHtml(order, "Pago confirmado", intro);
   const text = orderText(order, "Pago confirmado", intro);
   const notificationEmail = process.env.STORE_NOTIFICATION_EMAIL;
@@ -298,7 +301,7 @@ export async function sendPaymentApprovedEmails(orderId: string) {
       `payment-approved:${order.id}:store`,
       notificationEmail,
       `Nueva venta ${orderNumber(order.reference)} · ${formatCop(order.total_cop)} | NAYA`,
-      orderHtml(order, "Nueva venta", "Wompi confirmó el pago de este pedido.", whatsappBotonHtml(order)),
+      orderHtml(order, "Nueva venta", porTransferencia ? "Marcaste este pedido por transferencia como pagado." : "Wompi confirmó el pago de este pedido.", whatsappBotonHtml(order)),
       `${text}${whatsappClienteUrl(order) ? `\n\nEnviar confirmación por WhatsApp: ${whatsappClienteUrl(order)}` : ""}`,
     ),
   ]);
