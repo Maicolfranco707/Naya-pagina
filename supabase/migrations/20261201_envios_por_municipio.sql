@@ -222,9 +222,9 @@ insert into public.shipping_zones (departamento, municipio, zona) values
 truncate public.shipping_rates;
 insert into public.shipping_rates (zona, costo, gratis_desde_150) values
   ('metropolitana', 8000, true),
-  ('regional', 11000, true),
-  ('nacional', 16000, true),
-  ('municipio', 18000, true),
+  ('regional', 10000, true),
+  ('nacional', 12900, true),
+  ('municipio', 14900, true),
   ('especial', 38000, false);
 
 create or replace function public.normalizar_lugar(p text)

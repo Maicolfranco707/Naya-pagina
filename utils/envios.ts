@@ -2,7 +2,8 @@ import { CAPITALES_POR_DEPARTAMENTO } from "@/utils/cuenta-cliente";
 
 /**
  * Tarifas de envío desde Medellín por zona, según cotizaciones reales en 99envíos
- * (paquete de 1 kg, 15×15×10 cm, sin recaudo, diciembre de 2026; se toma la transportadora más barata y se redondea).
+ * (paquete de 1 kg, 15×15×10 cm, sin recaudo, diciembre de 2026). Ciudades y municipios quedan cerca del costo de la
+ * transportadora más barata (TCC/Coordinadora para ciudades, Interrapidísimo para Antioquia).
  * IMPORTANTE: la misma regla vive en Supabase (función shipping_quote), que es la que cobra.
  * Si cambias algo aquí, cámbialo también allá (supabase/migrations/20261201_envios_por_municipio.sql).
  */
@@ -12,9 +13,9 @@ export type ZonaEnvio = "metropolitana" | "regional" | "nacional" | "municipio" 
 
 export const ZONAS_ENVIO: Record<ZonaEnvio, { nombre: string; costo: number; tiempo: string; gratisDesde150: boolean }> = {
   metropolitana: { nombre: "Medellín y área metropolitana", costo: 8000, tiempo: "1 a 2 días hábiles", gratisDesde150: true },
-  regional: { nombre: "Resto de Antioquia, Cali, Eje Cafetero y Montería", costo: 11000, tiempo: "2 a 4 días hábiles", gratisDesde150: true },
-  nacional: { nombre: "Ciudades principales", costo: 16000, tiempo: "2 a 5 días hábiles", gratisDesde150: true },
-  municipio: { nombre: "Otros municipios de Colombia", costo: 18000, tiempo: "3 a 7 días hábiles", gratisDesde150: true },
+  regional: { nombre: "Resto de Antioquia, Cali, Eje Cafetero y Montería", costo: 10000, tiempo: "2 a 4 días hábiles", gratisDesde150: true },
+  nacional: { nombre: "Ciudades principales", costo: 12900, tiempo: "2 a 5 días hábiles", gratisDesde150: true },
+  municipio: { nombre: "Otros municipios de Colombia", costo: 14900, tiempo: "3 a 7 días hábiles", gratisDesde150: true },
   especial: { nombre: "Amazonas, Guainía, Vaupés y Vichada", costo: 38000, tiempo: "5 a 12 días hábiles", gratisDesde150: false },
 };
 

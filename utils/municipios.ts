@@ -44,3 +44,9 @@ export function municipioOficial(departamento: string, texto: string) {
   const buscado = normalizar(texto);
   return (MUNICIPIOS[departamento] ?? []).find((m) => normalizar(m) === buscado) ?? "";
 }
+
+/** Nombre oficial del departamento si el texto coincide (sin importar tildes o mayúsculas); si no, el texto tal cual. */
+export function departamentoOficial(texto: string) {
+  const buscado = normalizar(texto);
+  return Object.keys(MUNICIPIOS).find((d) => normalizar(d) === buscado) ?? texto;
+}

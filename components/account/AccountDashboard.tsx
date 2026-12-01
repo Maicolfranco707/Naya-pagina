@@ -16,7 +16,8 @@ import {
   numeroPedido,
   type PerfilCliente,
 } from "@/utils/cuenta-cliente";
-import { MUNICIPIOS, municipioOficial } from "@/utils/municipios";
+import { departamentoOficial, MUNICIPIOS, municipioOficial } from "@/utils/municipios";
+import CampoLugar from "@/components/shop/CampoLugar";
 
 interface PedidoCliente {
   id: string;
@@ -220,16 +221,29 @@ export default function AccountDashboard({ user, onLogout }: AccountDashboardPro
             </label>
             <label>
               Departamento
-              <select className="account-field" value={perfil.region ?? "Antioquia"} onChange={(e) => { cambiarCampo("region", e.target.value); cambiarCampo("city", ""); }}>
-                {DEPARTAMENTOS.map((d) => <option key={d} value={d}>{d}</option>)}
-              </select>
+              <CampoLugar
+                name="region"
+                className="account-field"
+                requerido={false}
+                autoComplete="address-level1"
+                value={perfil.region ?? ""}
+                opciones={DEPARTAMENTOS}
+                corregir={departamentoOficial}
+                onChange={(region) => cambiarCampo("region", region)}
+              />
             </label>
             <label>
               Ciudad
-              <select className="account-field" autoComplete="address-level2" value={municipioOficial(perfil.region ?? "Antioquia", perfil.city ?? "")} onChange={(e) => cambiarCampo("city", e.target.value)}>
-                <option value="">Escoge tu municipio</option>
-                {(MUNICIPIOS[perfil.region ?? "Antioquia"] ?? []).map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
+              <CampoLugar
+                name="city"
+                className="account-field"
+                requerido={false}
+                autoComplete="address-level2"
+                value={perfil.city ?? ""}
+                opciones={MUNICIPIOS[departamentoOficial(perfil.region ?? "")] ?? []}
+                corregir={(m) => municipioOficial(departamentoOficial(perfil.region ?? ""), m) || m}
+                onChange={(city) => cambiarCampo("city", city)}
+              />
             </label>
           </div>
           <button type="submit" className="primary-action account-submit" disabled={guardando}>
