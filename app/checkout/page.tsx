@@ -10,6 +10,7 @@ import { createSupabaseBrowserClient } from "@/utils/supabase/browser";
 import { WHATSAPP_NUMBER } from "@/utils/contacto";
 import { COLUMNAS_PERFIL, DEPARTAMENTOS, type PerfilCliente } from "@/utils/cuenta-cliente";
 import { cotizarEnvio, ENVIO_GRATIS_DESDE } from "@/utils/envios";
+import { MUNICIPIOS, municipioOficial } from "@/utils/municipios";
 import { celularColombiano, documentoValido, ERROR_CELULAR, ERROR_DOCUMENTO } from "@/utils/validacion";
 import type { Producto } from "@/utils/productos";
 
@@ -228,7 +229,7 @@ export default function CheckoutPage() {
           direccion: p.address || actual.direccion,
           apartamento: p.apartment || actual.apartamento,
           departamento: p.region && DEPARTAMENTOS.includes(p.region) ? p.region : actual.departamento,
-          poblacion: p.city || actual.poblacion,
+          poblacion: municipioOficial(p.region && DEPARTAMENTOS.includes(p.region) ? p.region : actual.departamento, p.city || actual.poblacion),
           codigoPostal: p.postal_code || actual.codigoPostal,
         }));
       } catch (reason) {
@@ -289,7 +290,8 @@ export default function CheckoutPage() {
       : name === "telefono"
         ? event.target.value.replace(/[^\d+ ]/g, "").slice(0, 16)
         : event.target.value;
-    setFormData((actual) => ({ ...actual, [name]: value }));
+    // Al cambiar de departamento hay que volver a escoger el municipio
+    setFormData((actual) => (name === "departamento" ? { ...actual, departamento: value, poblacion: "" } : { ...actual, [name]: value }));
   };
 
   const enviar = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -530,13 +532,16 @@ export default function CheckoutPage() {
             </label>
             <div className="naya-co__row naya-co__row--3">
               <label className="naya-co__field">
-                <span>Ciudad o municipio</span>
-                <input name="poblacion" required autoComplete="address-level2" value={formData.poblacion} onChange={cambiar} />
+                <span>Departamento</span>
+                <select name="departamento" required autoComplete="address-level1" value={formData.departamento} onChange={cambiar}>
+                  {DEPARTAMENTOS.map((d) => <option key={d} value={d}>{d}</option>)}
+                </select>
               </label>
               <label className="naya-co__field">
-                <span>Departamento</span>
-                <select name="departamento" required value={formData.departamento} onChange={cambiar}>
-                  {DEPARTAMENTOS.map((d) => <option key={d} value={d}>{d}</option>)}
+                <span>Ciudad o municipio</span>
+                <select name="poblacion" required autoComplete="address-level2" value={formData.poblacion} onChange={cambiar}>
+                  <option value="" disabled>Escoge tu municipio</option>
+                  {(MUNICIPIOS[formData.departamento] ?? []).map((m) => <option key={m} value={m}>{m}</option>)}
                 </select>
               </label>
               <label className="naya-co__field">

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WHATSAPP_NUMBER } from "@/utils/contacto";
-import { ENVIO_ANTIOQUIA, ENVIO_GRATIS_DESDE, ENVIO_NACIONAL } from "@/utils/envios";
+import { ENVIO_GRATIS_DESDE, ZONAS_ENVIO } from "@/utils/envios";
 
 export const metadata: Metadata = {
   title: "Envíos, cambios y devoluciones | NAYA",
@@ -23,12 +23,13 @@ export default function EnviosPage() {
         <table className="legal-table">
           <thead><tr><th>Destino</th><th>Costo</th><th>Tiempo estimado</th></tr></thead>
           <tbody>
-            <tr><td>Medellín y área metropolitana</td><td>{pesos(ENVIO_ANTIOQUIA)}</td><td>2 a 5 días hábiles</td></tr>
-            <tr><td>Resto de Antioquia</td><td>{pesos(ENVIO_ANTIOQUIA)}</td><td>3 a 5 días hábiles</td></tr>
-            <tr><td>Resto de Colombia</td><td>{pesos(ENVIO_NACIONAL)}</td><td>3 a 5 días hábiles a ciudades principales; más de 5 a otros municipios</td></tr>
+            {Object.values(ZONAS_ENVIO).map((zona) => (
+              <tr key={zona.nombre}><td>{zona.nombre}</td><td>{pesos(zona.costo)}</td><td>{zona.tiempo}</td></tr>
+            ))}
           </tbody>
         </table>
-        <p><strong>Envío gratis</strong> en compras desde {pesos(ENVIO_GRATIS_DESDE)} (después de aplicar descuentos).</p>
+        <p><strong>Envío gratis</strong> en compras desde {pesos(ENVIO_GRATIS_DESDE)} (después de aplicar descuentos), excepto a Amazonas, Guainía, Vaupés y Vichada.</p>
+        <p>Ciudades principales son las capitales de departamento y los municipios grandes de sus áreas metropolitanas. A Amazonas, Guainía, Vaupés y Vichada el envío es aéreo o fluvial. Al pagar ves el costo exacto según tu municipio.</p>
         <p>Despachamos desde Medellín con transportadoras nacionales. Los tiempos cuentan a partir de la confirmación del pago y no incluyen fines de semana ni festivos.</p>
 
         <h2>Seguimiento de tu pedido</h2>

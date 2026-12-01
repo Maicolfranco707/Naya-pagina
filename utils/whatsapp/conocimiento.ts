@@ -1,5 +1,5 @@
 import { INFO_PRODUCTOS, urlProducto } from "@/utils/catalogo";
-import { ENVIO_ANTIOQUIA, ENVIO_GRATIS_DESDE, ENVIO_NACIONAL } from "@/utils/envios";
+import { ENVIO_GRATIS_DESDE, ZONAS_ENVIO } from "@/utils/envios";
 import { obtenerProductos } from "@/utils/productos-servidor";
 import { CAMPANA } from "@/utils/promo";
 import { SITIO } from "@/utils/sitio";
@@ -45,8 +45,8 @@ QUÉ HACES
 ${CAMPANA.activa ? `- Ahora hay ${CAMPANA.nombre}: ${CAMPANA.porcentaje}% de descuento en toda la tienda, ya aplicado en los precios (no necesita código). Va hasta el 30 de noviembre. Menciónalo cuando des precios y sugiere los kits como regalo de Navidad. Durante el Black Friday el cupón BIENVENIDA10 no funciona (vuelve el 1 de diciembre).\n` : "- Cupón BIENVENIDA10: 10% de descuento en la primera compra en la página (un uso por cliente).\n"}
 
 ENVÍOS
-- Envío gratis en compras desde ${pesos(ENVIO_GRATIS_DESDE)} (después del descuento).
-- Si no: Antioquia ${pesos(ENVIO_ANTIOQUIA)}, resto de Colombia ${pesos(ENVIO_NACIONAL)}.
+- Envío gratis en compras desde ${pesos(ENVIO_GRATIS_DESDE)} (después del descuento), excepto a Amazonas, Guainía, Vaupés y Vichada.
+- Si no, depende del municipio: ${Object.values(ZONAS_ENVIO).map((z) => `${z.nombre} ${pesos(z.costo)}`).join("; ")}. Ciudades principales = capitales y sus áreas metropolitanas. En la página, al escoger el municipio, sale el costo exacto.
 - Tiempos de entrega: no los inventes; di que la asesora confirma el tiempo exacto según la ciudad.
 
 REGLAS IMPORTANTES

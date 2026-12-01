@@ -1,11 +1,11 @@
-/** Departamentos de Colombia con su capital (para sugerir la tarifa de envío). */
+/** Departamentos de Colombia con su capital (la usa el cálculo del envío en utils/envios). */
 export const CAPITALES_POR_DEPARTAMENTO: Record<string, string> = {
   "Amazonas": "Leticia",
   "Antioquia": "Medellín",
   "Arauca": "Arauca",
   "Atlántico": "Barranquilla",
   "Bogotá D.C.": "Bogotá",
-  "Bolívar": "Cartagena",
+  "Bolívar": "Cartagena de Indias",
   "Boyacá": "Tunja",
   "Caldas": "Manizales",
   "Caquetá": "Florencia",
@@ -36,18 +36,6 @@ export const CAPITALES_POR_DEPARTAMENTO: Record<string, string> = {
 };
 
 export const DEPARTAMENTOS = Object.keys(CAPITALES_POR_DEPARTAMENTO);
-
-function normalizarLugar(texto: string) {
-  return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-}
-
-const CAPITALES = new Set(Object.values(CAPITALES_POR_DEPARTAMENTO).map(normalizarLugar));
-
-/** true si la ciudad es una capital de departamento (o Bogotá). */
-export function esCiudadCapital(ciudad: string) {
-  const limpia = normalizarLugar(ciudad).replace(/\b(d\.?c\.?)$/, "").trim();
-  return CAPITALES.has(limpia) || limpia === "santa fe de bogota";
-}
 
 export interface PerfilCliente {
   first_name: string | null;

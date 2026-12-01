@@ -16,6 +16,7 @@ import {
   numeroPedido,
   type PerfilCliente,
 } from "@/utils/cuenta-cliente";
+import { MUNICIPIOS, municipioOficial } from "@/utils/municipios";
 
 interface PedidoCliente {
   id: string;
@@ -219,13 +220,16 @@ export default function AccountDashboard({ user, onLogout }: AccountDashboardPro
             </label>
             <label>
               Departamento
-              <select className="account-field" value={perfil.region ?? "Antioquia"} onChange={(e) => cambiarCampo("region", e.target.value)}>
+              <select className="account-field" value={perfil.region ?? "Antioquia"} onChange={(e) => { cambiarCampo("region", e.target.value); cambiarCampo("city", ""); }}>
                 {DEPARTAMENTOS.map((d) => <option key={d} value={d}>{d}</option>)}
               </select>
             </label>
             <label>
               Ciudad
-              <input className="account-field" autoComplete="address-level2" value={perfil.city ?? ""} onChange={(e) => cambiarCampo("city", e.target.value)} />
+              <select className="account-field" autoComplete="address-level2" value={municipioOficial(perfil.region ?? "Antioquia", perfil.city ?? "")} onChange={(e) => cambiarCampo("city", e.target.value)}>
+                <option value="">Escoge tu municipio</option>
+                {(MUNICIPIOS[perfil.region ?? "Antioquia"] ?? []).map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
             </label>
           </div>
           <button type="submit" className="primary-action account-submit" disabled={guardando}>
