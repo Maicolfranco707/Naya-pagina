@@ -2,14 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowRight, Check, Copy, Gift } from "lucide-react";
-import { CAMPANA } from "@/utils/promo";
+import { ArrowRight, Check, Copy } from "lucide-react";
 
 // Banner de oferta (estilo campaña). Para cambiar la oferta, edita estas constantes.
 const CODIGO = "BIENVENIDA10";
-const CINTA = CAMPANA.activa
-  ? [CAMPANA.nombre.toUpperCase(), `${CAMPANA.porcentaje}% OFF EN TODO`, "FELIZ NAVIDAD"]
-  : ["10% OFF", CODIGO, "ENVÍO GRATIS DESDE $150.000"];
+const CINTA = ["10% OFF", CODIGO, "ENVÍO GRATIS DESDE $150.000"];
 
 // Productos que van rotando en el banner (fotos en public/naya_foto).
 const PRODUCTOS = [
@@ -70,39 +67,26 @@ export default function PromoBanner({ onShop }: { onShop: () => void }) {
   };
 
   return (
-    <div className={CAMPANA.activa ? "naya-promo naya-promo--campana" : "naya-promo"}>
-      {CAMPANA.activa && (
-        <div className="naya-promo__snow" aria-hidden="true">
-          {Array.from({ length: 18 }, (_, i) => <span key={i}>✦</span>)}
-        </div>
-      )}
+    <div className="naya-promo">
       <Cinta className="naya-promo__tape--top" />
       <Cinta className="naya-promo__tape--bottom" />
 
       <div className="naya-promo__copy">
-        <p className="naya-promo__eyebrow">{CAMPANA.activa ? `${CAMPANA.nombre} · Navidad NAYA` : "Bienvenida NAYA"}</p>
+        <p className="naya-promo__eyebrow">Bienvenida NAYA</p>
         <h2 className="naya-promo__title">
-          <strong>{CAMPANA.activa ? `${CAMPANA.porcentaje}%` : "10%"}</strong>
+          <strong>10%</strong>
           <span>OFF</span>
         </h2>
-        <p className="naya-promo__subtitle">{CAMPANA.activa ? "en toda la tienda" : "en tu primera compra"}</p>
+        <p className="naya-promo__subtitle">en tu primera compra</p>
 
-        {CAMPANA.activa ? (
-          <div className="naya-promo__code naya-promo__code--info">
-            <small>Sin código</small>
-            <span>Ya está en los precios <Gift size={20} aria-hidden="true" /></span>
-            <em>Regala NAYA esta Navidad</em>
-          </div>
-        ) : (
-          <button type="button" className="naya-promo__code" onClick={copiar} aria-label={`Copiar el código ${CODIGO}`}>
-            <small>Código de descuento</small>
-            <span>
-              {CODIGO}
-              {copiado ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-            </span>
-            <em>{copiado ? "¡Copiado!" : "Toca para copiar"}</em>
-          </button>
-        )}
+        <button type="button" className="naya-promo__code" onClick={copiar} aria-label={`Copiar el código ${CODIGO}`}>
+          <small>Código de descuento</small>
+          <span>
+            {CODIGO}
+            {copiado ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+          </span>
+          <em>{copiado ? "¡Copiado!" : "Toca para copiar"}</em>
+        </button>
 
         <div className="naya-promo__actions">
           <button type="button" className="naya-promo__cta" onClick={onShop}>
@@ -119,7 +103,7 @@ export default function PromoBanner({ onShop }: { onShop: () => void }) {
             <figcaption>{p.nombre}</figcaption>
           </figure>
         ))}
-        <span className="naya-promo__sticker">-{CAMPANA.activa ? CAMPANA.porcentaje : 10}%</span>
+        <span className="naya-promo__sticker">-10%</span>
       </div>
     </div>
   );

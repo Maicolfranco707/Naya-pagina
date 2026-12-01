@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowRight, Check, Copy } from "lucide-react";
-import { CAMPANA } from "@/utils/promo";
 
 const CUPON = "BIENVENIDA10";
 
@@ -50,7 +49,7 @@ export default function NewsletterSignup() {
 
         {estado === "listo" ? (
           <div className="naya-nl__done" role="status">
-            <p>{CAMPANA.activa ? "¡Ya eres parte del club! Tu código para la primera compra (válido desde el 1 de diciembre):" : "¡Ya eres parte del club! Usa este código al pagar:"}</p>
+            <p>¡Ya eres parte del club! Usa este código al pagar:</p>
             <button type="button" className="naya-nl__code" onClick={copiar}>
               {CUPON} {copiado ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
               <span className="sr-only">{copiado ? "Copiado" : "Copiar código"}</span>

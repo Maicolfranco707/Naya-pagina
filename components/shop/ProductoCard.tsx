@@ -7,7 +7,7 @@ import { useState } from "react";
 import { categoriaTienda, imagenDe, urlProducto } from "@/utils/catalogo";
 import type { Producto } from "@/utils/productos";
 import { descuentoDe } from "@/utils/promo";
-import GorroNavidad from "@/components/campana/GorroNavidad";
+import AccesorioTema from "@/components/campana/AccesorioTema";
 
 export default function ProductoCard({ producto, onAgregar }: { producto: Producto; onAgregar: (p: Producto) => void }) {
   const [agregado, setAgregado] = useState(false);
@@ -15,7 +15,7 @@ export default function ProductoCard({ producto, onAgregar }: { producto: Produc
   const descuento = descuentoDe(producto);
   return (
     <article className="naya-card product-card--hair tarjeta-clic">
-      <GorroNavidad className="gorro-navidad--tarjeta" />
+      <AccesorioTema className="accesorio-tema--tarjeta" />
       <Link href={url} className="naya-card__media" aria-hidden="true" tabIndex={-1}>
         <Image src={imagenDe(producto)} alt={producto.nombre} fill sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 22vw" className="object-cover" />
         {descuento > 0 && <span className="naya-card__sale">-{descuento}%</span>}

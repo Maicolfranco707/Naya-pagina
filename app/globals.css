@@ -5051,10 +5051,10 @@ a.nh-mega__title:hover { color: #b86b2e; }
 .tarjeta-clic .tarjeta-link:focus-visible { outline: none; }
 .tarjeta-clic:has(.tarjeta-link:focus-visible) { outline: 2px solid #b86b2e; outline-offset: 3px; }
 
-/* ===== Campaña Black Friday + Navidad (utils/promo.ts) ===== */
+/* ===== Temas de temporada (Admin → Temas, utils/temas.ts): colores en --tema-fondo / --tema-texto / --tema-acento ===== */
 .nh-announcement--campana {
-  background: #111;
-  color: #f3d58a;
+  background: var(--tema-fondo, #111);
+  color: var(--tema-texto, #f3d58a);
 }
 .naya-card__media { position: relative; }
 .naya-card__sale {
@@ -5089,74 +5089,16 @@ a.nh-mega__title:hover { color: #b86b2e; }
   font-weight: 800;
   vertical-align: middle;
 }
-.naya-promo--campana {
-  background:
-    radial-gradient(circle at 78% 30%, rgba(184, 34, 34, 0.35), transparent 45%),
-    radial-gradient(circle at 15% 85%, rgba(31, 92, 60, 0.45), transparent 50%),
-    #0d0d0d;
-  color: #fbf7ef;
-}
-.naya-promo--campana .naya-promo__eyebrow,
-.naya-promo--campana .naya-promo__title span,
-.naya-promo--campana .naya-promo__code em { color: #f3d58a; }
-.naya-promo--campana .naya-promo__code { border-color: #f3d58a; cursor: default; }
-.naya-promo--campana .naya-promo__code span { font-size: clamp(18px, 1.9vw, 30px); letter-spacing: 0.01em; }
-.naya-promo--campana .naya-promo__cta,
-.naya-promo--campana .naya-promo__sticker { background: #b82222; }
-.naya-promo--campana .naya-promo__cta:hover { background: #9c1b1b; }
-.naya-promo--campana .naya-promo__tape { background: #f3d58a; color: #111; }
-.naya-promo--campana .naya-promo__tape span::after { color: #b82222; }
-.naya-promo__snow {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.naya-promo__snow span {
-  position: absolute;
-  top: -10%;
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 12px;
-  animation: naya-nieve 9s linear infinite;
-}
-.naya-promo__snow span:nth-child(3n) { font-size: 8px; animation-duration: 12s; }
-.naya-promo__snow span:nth-child(4n) { font-size: 15px; animation-duration: 7s; color: rgba(243, 213, 138, 0.6); }
-.naya-promo__snow span:nth-child(1) { left: 5%; animation-delay: -0.0s; }
-.naya-promo__snow span:nth-child(2) { left: 42%; animation-delay: -1.3s; }
-.naya-promo__snow span:nth-child(3) { left: 79%; animation-delay: -2.6s; }
-.naya-promo__snow span:nth-child(4) { left: 16%; animation-delay: -3.9s; }
-.naya-promo__snow span:nth-child(5) { left: 53%; animation-delay: -5.2s; }
-.naya-promo__snow span:nth-child(6) { left: 90%; animation-delay: -6.5s; }
-.naya-promo__snow span:nth-child(7) { left: 27%; animation-delay: -7.8s; }
-.naya-promo__snow span:nth-child(8) { left: 64%; animation-delay: -0.1s; }
-.naya-promo__snow span:nth-child(9) { left: 1%; animation-delay: -1.4s; }
-.naya-promo__snow span:nth-child(10) { left: 38%; animation-delay: -2.7s; }
-.naya-promo__snow span:nth-child(11) { left: 75%; animation-delay: -4.0s; }
-.naya-promo__snow span:nth-child(12) { left: 12%; animation-delay: -5.3s; }
-.naya-promo__snow span:nth-child(13) { left: 49%; animation-delay: -6.6s; }
-.naya-promo__snow span:nth-child(14) { left: 86%; animation-delay: -7.9s; }
-.naya-promo__snow span:nth-child(15) { left: 23%; animation-delay: -0.2s; }
-.naya-promo__snow span:nth-child(16) { left: 60%; animation-delay: -1.5s; }
-.naya-promo__snow span:nth-child(17) { left: 97%; animation-delay: -2.8s; }
-.naya-promo__snow span:nth-child(18) { left: 34%; animation-delay: -4.1s; }
-@keyframes naya-nieve {
-  from { top: -8%; transform: rotate(0deg); }
-  to { top: 108%; transform: rotate(180deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .naya-promo__snow { display: none; }
-}
 
-/* --- Nieve en toda la página --- */
-.nieve {
+/* --- Lo que cae sobre la página (nieve, corazones, flores…) --- */
+.particulas {
   position: fixed;
   inset: 0;
   z-index: 45;
   overflow: hidden;
   pointer-events: none;
 }
-.nieve span {
+.particulas span {
   position: absolute;
   top: -12px;
   width: 7px;
@@ -5167,47 +5109,59 @@ a.nh-mega__title:hover { color: #b86b2e; }
   opacity: 0.9;
   animation: nieve-cae 11s linear infinite, nieve-vaiven 3.5s ease-in-out infinite alternate;
 }
-.nieve span:nth-child(3n) { width: 4px; height: 4px; animation-duration: 14s, 4s; opacity: 0.75; }
-.nieve span:nth-child(5n) { width: 10px; height: 10px; animation-duration: 9s, 3s; }
-.nieve span:nth-child(1) { left: 3%; animation-delay: -0.0s, -0.0s; }
-.nieve span:nth-child(2) { left: 32%; animation-delay: -0.8s, -0.4s; }
-.nieve span:nth-child(3) { left: 61%; animation-delay: -1.5s, -0.8s; }
-.nieve span:nth-child(4) { left: 90%; animation-delay: -2.3s, -1.2s; }
-.nieve span:nth-child(5) { left: 19%; animation-delay: -3.1s, -1.6s; }
-.nieve span:nth-child(6) { left: 48%; animation-delay: -3.9s, -2.0s; }
-.nieve span:nth-child(7) { left: 77%; animation-delay: -4.6s, -2.4s; }
-.nieve span:nth-child(8) { left: 6%; animation-delay: -5.4s, -2.8s; }
-.nieve span:nth-child(9) { left: 35%; animation-delay: -6.2s, -0.2s; }
-.nieve span:nth-child(10) { left: 64%; animation-delay: -6.9s, -0.6s; }
-.nieve span:nth-child(11) { left: 93%; animation-delay: -7.7s, -1.0s; }
-.nieve span:nth-child(12) { left: 22%; animation-delay: -8.5s, -1.4s; }
-.nieve span:nth-child(13) { left: 51%; animation-delay: -9.2s, -1.8s; }
-.nieve span:nth-child(14) { left: 80%; animation-delay: -10.0s, -2.2s; }
-.nieve span:nth-child(15) { left: 9%; animation-delay: -10.8s, -2.6s; }
-.nieve span:nth-child(16) { left: 38%; animation-delay: -0.6s, -0.0s; }
-.nieve span:nth-child(17) { left: 67%; animation-delay: -1.3s, -0.4s; }
-.nieve span:nth-child(18) { left: 96%; animation-delay: -2.1s, -0.8s; }
-.nieve span:nth-child(19) { left: 25%; animation-delay: -2.9s, -1.2s; }
-.nieve span:nth-child(20) { left: 54%; animation-delay: -3.6s, -1.6s; }
-.nieve span:nth-child(21) { left: 83%; animation-delay: -4.4s, -2.0s; }
-.nieve span:nth-child(22) { left: 12%; animation-delay: -5.2s, -2.4s; }
-.nieve span:nth-child(23) { left: 41%; animation-delay: -5.9s, -2.8s; }
-.nieve span:nth-child(24) { left: 70%; animation-delay: -6.7s, -0.2s; }
-.nieve span:nth-child(25) { left: 99%; animation-delay: -7.5s, -0.6s; }
-.nieve span:nth-child(26) { left: 28%; animation-delay: -8.2s, -1.0s; }
-.nieve span:nth-child(27) { left: 57%; animation-delay: -9.0s, -1.4s; }
-.nieve span:nth-child(28) { left: 86%; animation-delay: -9.8s, -1.8s; }
-.nieve span:nth-child(29) { left: 15%; animation-delay: -10.6s, -2.2s; }
-.nieve span:nth-child(30) { left: 44%; animation-delay: -0.3s, -2.6s; }
-.nieve span:nth-child(31) { left: 73%; animation-delay: -1.1s, -0.0s; }
-.nieve span:nth-child(32) { left: 2%; animation-delay: -1.9s, -0.4s; }
-.nieve span:nth-child(33) { left: 31%; animation-delay: -2.6s, -0.8s; }
-.nieve span:nth-child(34) { left: 60%; animation-delay: -3.4s, -1.2s; }
-.nieve span:nth-child(35) { left: 89%; animation-delay: -4.2s, -1.6s; }
-.nieve span:nth-child(36) { left: 18%; animation-delay: -4.9s, -2.0s; }
+.particulas span:nth-child(3n) { width: 4px; height: 4px; animation-duration: 14s, 4s; opacity: 0.75; }
+.particulas span:nth-child(5n) { width: 10px; height: 10px; animation-duration: 9s, 3s; }
+.particulas span:nth-child(1) { left: 3%; animation-delay: -0.0s, -0.0s; }
+.particulas span:nth-child(2) { left: 32%; animation-delay: -0.8s, -0.4s; }
+.particulas span:nth-child(3) { left: 61%; animation-delay: -1.5s, -0.8s; }
+.particulas span:nth-child(4) { left: 90%; animation-delay: -2.3s, -1.2s; }
+.particulas span:nth-child(5) { left: 19%; animation-delay: -3.1s, -1.6s; }
+.particulas span:nth-child(6) { left: 48%; animation-delay: -3.9s, -2.0s; }
+.particulas span:nth-child(7) { left: 77%; animation-delay: -4.6s, -2.4s; }
+.particulas span:nth-child(8) { left: 6%; animation-delay: -5.4s, -2.8s; }
+.particulas span:nth-child(9) { left: 35%; animation-delay: -6.2s, -0.2s; }
+.particulas span:nth-child(10) { left: 64%; animation-delay: -6.9s, -0.6s; }
+.particulas span:nth-child(11) { left: 93%; animation-delay: -7.7s, -1.0s; }
+.particulas span:nth-child(12) { left: 22%; animation-delay: -8.5s, -1.4s; }
+.particulas span:nth-child(13) { left: 51%; animation-delay: -9.2s, -1.8s; }
+.particulas span:nth-child(14) { left: 80%; animation-delay: -10.0s, -2.2s; }
+.particulas span:nth-child(15) { left: 9%; animation-delay: -10.8s, -2.6s; }
+.particulas span:nth-child(16) { left: 38%; animation-delay: -0.6s, -0.0s; }
+.particulas span:nth-child(17) { left: 67%; animation-delay: -1.3s, -0.4s; }
+.particulas span:nth-child(18) { left: 96%; animation-delay: -2.1s, -0.8s; }
+.particulas span:nth-child(19) { left: 25%; animation-delay: -2.9s, -1.2s; }
+.particulas span:nth-child(20) { left: 54%; animation-delay: -3.6s, -1.6s; }
+.particulas span:nth-child(21) { left: 83%; animation-delay: -4.4s, -2.0s; }
+.particulas span:nth-child(22) { left: 12%; animation-delay: -5.2s, -2.4s; }
+.particulas span:nth-child(23) { left: 41%; animation-delay: -5.9s, -2.8s; }
+.particulas span:nth-child(24) { left: 70%; animation-delay: -6.7s, -0.2s; }
+.particulas span:nth-child(25) { left: 99%; animation-delay: -7.5s, -0.6s; }
+.particulas span:nth-child(26) { left: 28%; animation-delay: -8.2s, -1.0s; }
+.particulas span:nth-child(27) { left: 57%; animation-delay: -9.0s, -1.4s; }
+.particulas span:nth-child(28) { left: 86%; animation-delay: -9.8s, -1.8s; }
+.particulas span:nth-child(29) { left: 15%; animation-delay: -10.6s, -2.2s; }
+.particulas span:nth-child(30) { left: 44%; animation-delay: -0.3s, -2.6s; }
+.particulas span:nth-child(31) { left: 73%; animation-delay: -1.1s, -0.0s; }
+.particulas span:nth-child(32) { left: 2%; animation-delay: -1.9s, -0.4s; }
+.particulas span:nth-child(33) { left: 31%; animation-delay: -2.6s, -0.8s; }
+.particulas span:nth-child(34) { left: 60%; animation-delay: -3.4s, -1.2s; }
+.particulas span:nth-child(35) { left: 89%; animation-delay: -4.2s, -1.6s; }
+.particulas span:nth-child(36) { left: 18%; animation-delay: -4.9s, -2.0s; }
 @keyframes nieve-cae { from { top: -12px; } to { top: 102%; } }
 @keyframes nieve-vaiven { from { margin-left: -14px; } to { margin-left: 14px; } }
-@media (prefers-reduced-motion: reduce) { .nieve { display: none; } }
+.particulas--simbolos span {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 18px;
+  line-height: 1;
+  opacity: 0.85;
+}
+.particulas--simbolos span:nth-child(3n) { width: auto; height: auto; font-size: 13px; }
+.particulas--simbolos span:nth-child(5n) { width: auto; height: auto; font-size: 24px; }
+@media (prefers-reduced-motion: reduce) { .particulas { display: none; } }
 
 /* --- Luces bajo el menú --- */
 .guirnalda {
@@ -5295,8 +5249,8 @@ a.nh-mega__title:hover { color: #b86b2e; }
 @media (prefers-reduced-motion: reduce) { .guirnalda span { animation: none; } }
 @media (max-width: 767px) { .guirnalda span:nth-child(n + 15) { display: none; } }
 
-/* --- Gorros de Navidad --- */
-.gorro-navidad {
+/* --- Adorno del tema en cada producto (gorro, corazón, calabaza…) --- */
+.accesorio-tema {
   position: absolute;
   z-index: 3;
   width: 46px;
@@ -5305,11 +5259,15 @@ a.nh-mega__title:hover { color: #b86b2e; }
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.22));
 }
 .naya-card { position: relative; }
-.gorro-navidad--tarjeta { top: -16px; right: -8px; transform: rotate(16deg); }
-.gorro-navidad--foto { top: 10px; right: 12px; width: 52px; transform: rotate(14deg); }
-.gorro-navidad--detalle { top: 14px; right: 16px; width: 70px; transform: rotate(14deg); }
+.accesorio-tema--tarjeta { top: -16px; right: -8px; transform: rotate(16deg); }
+.accesorio-tema--foto { top: 10px; right: 12px; width: 52px; transform: rotate(14deg); }
+.accesorio-tema--detalle { top: 14px; right: 16px; width: 70px; transform: rotate(14deg); }
+.accesorio-tema--emoji { width: auto; font-size: 34px; line-height: 1; }
+.accesorio-tema--emoji.accesorio-tema--foto { font-size: 40px; }
+.accesorio-tema--emoji.accesorio-tema--detalle { font-size: 52px; }
 @media (max-width: 640px) {
-  .gorro-navidad--tarjeta { width: 36px; top: -12px; right: -4px; }
+  .accesorio-tema--tarjeta { width: 36px; top: -12px; right: -4px; }
+  .accesorio-tema--emoji.accesorio-tema--tarjeta { width: auto; font-size: 28px; }
 }
 
 /* --- Franja con cuenta regresiva --- */
@@ -5325,12 +5283,12 @@ a.nh-mega__title:hover { color: #b86b2e; }
   border-radius: 18px;
   background:
     repeating-linear-gradient(-45deg, rgba(243, 213, 138, 0.06) 0 12px, transparent 12px 24px),
-    #0d0d0d;
+    var(--tema-fondo, #0d0d0d);
   color: #fbf7ef;
 }
-.bf-franja__eyebrow { margin: 0 0 4px; color: #f3d58a; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.bf-franja__eyebrow { margin: 0 0 4px; color: var(--tema-texto, #f3d58a); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 .bf-franja h2 { margin: 0; font-size: clamp(26px, 3.4vw, 44px); font-weight: 900; letter-spacing: -0.01em; text-transform: uppercase; }
-.bf-franja h2 span { display: inline-block; margin-left: 6px; padding: 0 12px; border-radius: 10px; background: #b82222; }
+.bf-franja h2 span { display: inline-block; margin-left: 6px; padding: 0 12px; border-radius: 10px; background: var(--tema-acento, #b82222); }
 .bf-franja__texto > p:last-child { margin: 6px 0 0; color: rgba(251, 247, 239, 0.8); font-size: 14.5px; }
 .bf-franja__reloj { display: flex; gap: 8px; }
 .bf-franja__reloj div {
@@ -5342,14 +5300,14 @@ a.nh-mega__title:hover { color: #b86b2e; }
   border-radius: 12px;
   background: rgba(243, 213, 138, 0.08);
 }
-.bf-franja__reloj strong { color: #f3d58a; font-size: 28px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.bf-franja__reloj strong { color: var(--tema-texto, #f3d58a); font-size: 28px; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .bf-franja__reloj small { color: rgba(251, 247, 239, 0.7); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
 .bf-franja__cta {
   min-height: 48px;
   padding: 0 24px;
   border: 0;
   border-radius: 999px;
-  background: #f3d58a;
+  background: var(--tema-texto, #f3d58a);
   color: #111;
   font: inherit;
   font-weight: 800;
@@ -5372,11 +5330,11 @@ a.nh-mega__title:hover { color: #b86b2e; }
   margin: 12px 0 0;
   padding: 8px 14px;
   border-radius: 12px;
-  background: #0d0d0d;
+  background: var(--tema-fondo, #0d0d0d);
   color: #fbf7ef;
   font-size: 13px;
 }
-.bf-mini strong { color: #f3d58a; text-transform: uppercase; letter-spacing: 0.04em; }
+.bf-mini strong { color: var(--tema-texto, #f3d58a); text-transform: uppercase; letter-spacing: 0.04em; }
 .bf-mini span { font-variant-numeric: tabular-nums; }
 
 /* --- Sello flotante --- */
@@ -5390,28 +5348,28 @@ a.nh-mega__title:hover { color: #b86b2e; }
   justify-items: center;
   width: 82px;
   height: 82px;
-  border: 2px dashed #f3d58a;
+  border: 2px dashed var(--tema-texto, #f3d58a);
   border-radius: 50%;
-  background: #0d0d0d;
-  box-shadow: 0 0 0 4px #0d0d0d, 0 10px 24px rgba(0, 0, 0, 0.3);
-  color: #f3d58a;
+  background: var(--tema-fondo, #0d0d0d);
+  box-shadow: 0 0 0 4px var(--tema-fondo, #0d0d0d), 0 10px 24px rgba(0, 0, 0, 0.3);
+  color: var(--tema-texto, #f3d58a);
   text-decoration: none;
   text-transform: uppercase;
   line-height: 1;
   animation: sello-gira 6s ease-in-out infinite;
 }
-.sello-campana small { font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; }
-.sello-campana strong { margin: 3px 0; color: #fff; font-size: 22px; font-weight: 900; }
+.sello-campana small { max-width: 64px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.08em; line-height: 1.15; text-align: center; }
+.sello-campana strong { margin: 0 0 3px; font-size: 28px; line-height: 1; }
 @keyframes sello-gira { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg) scale(1.05); } }
-@media (max-width: 640px) { .sello-campana { width: 66px; height: 66px; left: 12px; bottom: 16px; } .sello-campana strong { font-size: 18px; } }
+@media (max-width: 640px) { .sello-campana { width: 66px; height: 66px; left: 12px; bottom: 16px; } .sello-campana strong { font-size: 22px; } .sello-campana small { font-size: 7.5px; max-width: 54px; } }
 
-/* --- Estilo Black Friday en tarjetas (solo mientras está la barra de Black Friday) --- */
+/* --- Colores del tema en las tarjetas (solo con un tema activo) --- */
 body:has(.nh-announcement--campana) .naya-card__price:has(del),
 body:has(.nh-announcement--campana) .pd__price:has(del),
 body:has(.nh-announcement--campana) .naya-amp__buy strong:has(del),
-body:has(.nh-announcement--campana) .naya-line__price strong { color: #b82222; }
-body:has(.nh-announcement--campana) .naya-card__add { background: #0d0d0d; border-color: #0d0d0d; color: #f3d58a; }
-body:has(.nh-announcement--campana) .naya-card__add:hover { background: #b82222; border-color: #b82222; color: #fff; }
-body:has(.nh-announcement--campana) .naya-card:hover .naya-card__media { box-shadow: 0 0 0 2px #f3d58a; }
+body:has(.nh-announcement--campana) .naya-line__price strong { color: var(--tema-acento, #b82222); }
+body:has(.nh-announcement--campana) .naya-card__add { background: var(--tema-fondo, #0d0d0d); border-color: var(--tema-fondo, #0d0d0d); color: var(--tema-texto, #f3d58a); }
+body:has(.nh-announcement--campana) .naya-card__add:hover { background: var(--tema-acento, #b82222); border-color: var(--tema-acento, #b82222); color: #fff; }
+body:has(.nh-announcement--campana) .naya-card:hover .naya-card__media { box-shadow: 0 0 0 2px var(--tema-texto, #f3d58a); }
 
 .naya-co__field-error { display: block; margin-top: 4px; color: #a2382b; font-size: 12.5px; }

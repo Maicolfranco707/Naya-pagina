@@ -9,7 +9,7 @@ import { createSupabaseBrowserClient } from "@/utils/supabase/browser";
 import { WHATSAPP_NUMBER } from "@/utils/contacto";
 import { CATEGORIAS_TIENDA, categoriaTienda, urlProducto } from "@/utils/catalogo";
 import type { Producto } from "@/utils/productos";
-import { CAMPANA } from "@/utils/promo";
+import { useTema } from "@/components/campana/TemaProvider";
 import Guirnalda from "@/components/campana/Guirnalda";
 
 interface NavbarProps {
@@ -20,10 +20,8 @@ interface NavbarProps {
 }
 
 const ANUNCIO_WHATSAPP = "Recibe asesoría por WhatsApp";
-const ANUNCIOS = [
-  CAMPANA.activa
-    ? `${CAMPANA.nombre.toUpperCase()}: ${CAMPANA.porcentaje}% OFF en toda la tienda · Regala NAYA esta Navidad`
-    : "10% OFF en tu primera compra con BIENVENIDA10",
+const ANUNCIOS_BASE = [
+  "10% OFF en tu primera compra con BIENVENIDA10",
   "Envío gratis en compras desde $150.000",
   ANUNCIO_WHATSAPP,
 ];
@@ -39,6 +37,9 @@ let productosMenu: Producto[] | null = null;
 
 export default function Navbar({ cartCount, onOpenCart, searchTerm, onSearchChange }: NavbarProps) {
   const router = useRouter();
+  const { tema, config } = useTema();
+  // Con un tema activo, su texto (Admin → Temas) va de primero en la franja de arriba.
+  const ANUNCIOS = tema && config.texto ? [config.texto, ...ANUNCIOS_BASE] : ANUNCIOS_BASE;
   const [announcementIndex, setAnnouncementIndex] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -50,7 +51,7 @@ export default function Navbar({ cartCount, onOpenCart, searchTerm, onSearchChan
   const cierreMenu = useRef<number | null>(null);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setAnnouncementIndex((c) => (c + 1) % ANUNCIOS.length), 4500);
+    const timer = window.setInterval(() => setAnnouncementIndex((c) => c + 1), 4500);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -105,11 +106,11 @@ export default function Navbar({ cartCount, onOpenCart, searchTerm, onSearchChan
 
   return (
     <>
-      <div className={CAMPANA.activa ? "nh-announcement nh-announcement--campana" : "nh-announcement"} aria-live="polite">
-        {ANUNCIOS[announcementIndex] === ANUNCIO_WHATSAPP ? (
+      <div className={tema ? "nh-announcement nh-announcement--campana" : "nh-announcement"} aria-live="polite">
+        {ANUNCIOS[announcementIndex % ANUNCIOS.length] === ANUNCIO_WHATSAPP ? (
           <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">{ANUNCIO_WHATSAPP}</a>
         ) : (
-          <span key={announcementIndex}>{ANUNCIOS[announcementIndex]}</span>
+          <span key={announcementIndex}>{ANUNCIOS[announcementIndex % ANUNCIOS.length]}</span>
         )}
       </div>
 

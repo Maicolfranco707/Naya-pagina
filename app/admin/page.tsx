@@ -7,13 +7,17 @@ import { ESTADO_PEDIDO } from "@/utils/cuenta-cliente";
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import {
+  Archive,
+  ArchiveRestore,
   Bot,
   Box,
   Check,
+  ClipboardCopy,
   ChevronDown,
   CircleAlert,
   LayoutDashboard,
   LogOut,
+  Palette,
   Pencil,
   Plus,
   RefreshCw,
@@ -21,11 +25,13 @@ import {
   Star,
   ShoppingBag,
   Tag,
+  Trash2,
   X,
 } from "lucide-react";
 import CouponsPanel from "@/components/admin/CouponsPanel";
 import WhatsAppBotPanel from "@/components/admin/WhatsAppBotPanel";
 import ReviewsPanel from "@/components/admin/ReviewsPanel";
+import TemasPanel from "@/components/admin/TemasPanel";
 import { createSupabaseBrowserClient } from "@/utils/supabase/browser";
 
 interface Producto {
@@ -74,6 +80,7 @@ interface Pedido {
   created_at: string;
   tracking_carrier?: string | null;
   tracking_number?: string | null;
+  archived_at?: string | null;
   order_items: PedidoItem[];
 }
 
@@ -108,6 +115,26 @@ function etiquetaEstado(valor: string) {
   return valor.replaceAll("_", " ").replace(/\b\w/g, (letra) => letra.toUpperCase());
 }
 
+/** Datos del pedido listos para pegar al crear la guía en 99envíos. */
+function datosGuia(pedido: Pedido) {
+  const unidades = pedido.order_items?.reduce((total, item) => total + item.quantity, 0) ?? 0;
+  return [
+    `Nombre: ${pedido.customer_name}`,
+    `Cédula: ${pedido.customer_identification}`,
+    `Celular: ${pedido.customer_phone}`,
+    `Correo: ${pedido.customer_email}`,
+    `Dirección: ${pedido.shipping_address}${pedido.shipping_apartment ? `, ${pedido.shipping_apartment}` : ""}`,
+    `Municipio: ${pedido.shipping_city}`,
+    `Departamento: ${pedido.shipping_region}`,
+    `Contenido: Cosméticos NAYA (${unidades} ${unidades === 1 ? "unidad" : "unidades"})`,
+    `Valor declarado: ${pedido.subtotal_cop}`,
+    pedido.customer_notes ? `Nota: ${pedido.customer_notes}` : "",
+  ].filter(Boolean).join("\n");
+}
+
+/** Un pedido sin pagar se puede borrar; uno pagado solo se archiva (es registro de la venta). */
+const sePuedeEliminar = (pedido: Pedido) => pedido.payment_status !== "approved";
+
 function formularioVacio(): FormularioProducto {
   return { category: "", name: "", description: "", details: "", price_cop: "", image_url: "" };
 }
@@ -121,7 +148,9 @@ export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [cargando, setCargando] = useState(false);
   const [cargandoDatos, setCargandoDatos] = useState(false);
-  const [pestana, setPestana] = useState<"pedidos" | "productos" | "cupones" | "resenas" | "whatsapp">("pedidos");
+  const [pestana, setPestana] = useState<"pedidos" | "productos" | "cupones" | "resenas" | "whatsapp" | "temas">("pedidos");
+  const [verArchivados, setVerArchivados] = useState(false);
+  const [copiado, setCopiado] = useState("");
   const [productos, setProductos] = useState<Producto[]>([]);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [busqueda, setBusqueda] = useState("");
@@ -174,17 +203,18 @@ export default function AdminPage() {
     };
   }, []);
 
-  async function cargarDatos() {
+  async function cargarDatos(archivados = verArchivados) {
     setCargandoDatos(true);
     setError("");
 
     try {
       const supabase = createSupabaseBrowserClient();
+      const consultaPedidos = supabase
+        .from("orders")
+        .select("*, order_items(id, product_name, unit_price_cop, quantity, line_total_cop)");
       const [productosResult, pedidosResult] = await Promise.all([
         supabase.from("products").select("*").order("id", { ascending: true }),
-        supabase
-          .from("orders")
-          .select("*, order_items(id, product_name, unit_price_cop, quantity, line_total_cop)")
+        (archivados ? consultaPedidos.not("archived_at", "is", null) : consultaPedidos.is("archived_at", null))
           .order("created_at", { ascending: false })
           .limit(100),
       ]);
@@ -345,6 +375,81 @@ export default function AdminPage() {
     }
   };
 
+  const eliminarPedido = async (pedido: Pedido) => {
+    if (!sePuedeEliminar(pedido)) return;
+    if (!window.confirm(`¿Eliminar el pedido ${pedido.reference} de ${pedido.customer_name}? No tiene pago aprobado. Esto no se puede deshacer.`)) return;
+    setError("");
+    setMensaje("");
+    try {
+      const { data, error: deleteError } = await createSupabaseBrowserClient().from("orders").delete().eq("id", pedido.id).select("id");
+      if (deleteError) throw deleteError;
+      if (!data?.length) throw new Error("No se pudo eliminar el pedido.");
+      setPedidos((actuales) => actuales.filter((item) => item.id !== pedido.id));
+      setMensaje(`Pedido ${pedido.reference} eliminado.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "No se pudo eliminar el pedido.");
+    }
+  };
+
+  const archivarPedido = async (pedido: Pedido, archivar: boolean) => {
+    setError("");
+    setMensaje("");
+    try {
+      const { error: updateError } = await createSupabaseBrowserClient()
+        .from("orders")
+        .update({ archived_at: archivar ? new Date().toISOString() : null })
+        .eq("id", pedido.id);
+      if (updateError) throw updateError;
+      setPedidos((actuales) => actuales.filter((item) => item.id !== pedido.id));
+      setMensaje(archivar ? `Pedido ${pedido.reference} archivado. Lo ves en "Ver archivados".` : `Pedido ${pedido.reference} devuelto a la lista.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "No se pudo archivar el pedido.");
+    }
+  };
+
+  /** Borra los pedidos sin pago aprobado con más de 15 días. */
+  const limpiarPendientesViejos = async () => {
+    setError("");
+    setMensaje("");
+    const limite = new Date(Date.now() - 15 * 86400000).toISOString();
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { count, error: countError } = await supabase
+        .from("orders")
+        .select("id", { count: "exact", head: true })
+        .neq("payment_status", "approved")
+        .lt("created_at", limite);
+      if (countError) throw countError;
+      if (!count) {
+        setMensaje("No hay pedidos sin pagar de hace más de 15 días.");
+        return;
+      }
+      if (!window.confirm(`Se van a eliminar ${count} pedido${count === 1 ? "" : "s"} sin pago aprobado de hace más de 15 días. Los pedidos pagados no se tocan. ¿Continuar?`)) return;
+      const { data, error: deleteError } = await supabase
+        .from("orders")
+        .delete()
+        .neq("payment_status", "approved")
+        .lt("created_at", limite)
+        .select("id");
+      if (deleteError) throw deleteError;
+      const borrados = new Set((data ?? []).map((fila) => fila.id as string));
+      setPedidos((actuales) => actuales.filter((item) => !borrados.has(item.id)));
+      setMensaje(`${borrados.size} pedido${borrados.size === 1 ? "" : "s"} sin pagar eliminado${borrados.size === 1 ? "" : "s"}.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "No se pudieron limpiar los pedidos.");
+    }
+  };
+
+  const copiarDatosGuia = async (pedido: Pedido) => {
+    try {
+      await navigator.clipboard.writeText(datosGuia(pedido));
+      setCopiado(pedido.id);
+      window.setTimeout(() => setCopiado((actual) => (actual === pedido.id ? "" : actual)), 2500);
+    } catch {
+      setError("No se pudo copiar. Selecciona los datos del cliente y cópialos a mano.");
+    }
+  };
+
   const productosFiltrados = productos.filter((producto) =>
     `${producto.name} ${producto.category}`.toLowerCase().includes(busqueda.toLowerCase())
   );
@@ -451,6 +556,9 @@ export default function AdminPage() {
             <button type="button" role="tab" aria-selected={pestana === "resenas"} onClick={() => { setPestana("resenas"); setBusqueda(""); }} className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium ${pestana === "resenas" ? "border-emerald-900 text-emerald-950" : "border-transparent text-stone-500 hover:text-stone-900"}`}>
               <Star size={16} /> Reseñas
             </button>
+            <button type="button" role="tab" aria-selected={pestana === "temas"} onClick={() => { setPestana("temas"); setBusqueda(""); }} className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium ${pestana === "temas" ? "border-emerald-900 text-emerald-950" : "border-transparent text-stone-500 hover:text-stone-900"}`}>
+              <Palette size={16} /> Temas
+            </button>
             <button type="button" role="tab" aria-selected={pestana === "whatsapp"} onClick={() => { setPestana("whatsapp"); setBusqueda(""); }} className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium ${pestana === "whatsapp" ? "border-emerald-900 text-emerald-950" : "border-transparent text-stone-500 hover:text-stone-900"}`}>
               <Bot size={16} /> Bot WhatsApp
             </button>
@@ -476,6 +584,8 @@ export default function AdminPage() {
           <ReviewsPanel />
         ) : pestana === "whatsapp" ? (
           <WhatsAppBotPanel />
+        ) : pestana === "temas" ? (
+          <TemasPanel />
         ) : pestana === "productos" ? (
           <section className="mt-5">
             <div className="mb-4 flex items-center justify-between gap-3">
@@ -544,7 +654,19 @@ export default function AdminPage() {
         ) : (
           <section className="mt-5 space-y-3">
             <EditorDatosTransferencia datos={datosTransferencia} onGuardado={setDatosTransferencia} />
-            <p className="mb-4 text-sm text-stone-500">Mostrando hasta los 100 pedidos más recientes.</p>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-stone-500">{verArchivados ? "Pedidos archivados" : "Mostrando hasta los 100 pedidos más recientes"} · Al poner la guía pasa a Enviado, y a Entregado solo a los 8 días.</p>
+              <div className="flex flex-wrap gap-2">
+                {!verArchivados && (
+                  <button type="button" onClick={() => void limpiarPendientesViejos()} className="inline-flex items-center gap-1.5 border border-stone-300 bg-white px-3 py-1.5 text-xs hover:bg-stone-50">
+                    <Trash2 size={13} /> Limpiar sin pagar de +15 días
+                  </button>
+                )}
+                <button type="button" onClick={() => { const nuevo = !verArchivados; setVerArchivados(nuevo); void cargarDatos(nuevo); }} className="inline-flex items-center gap-1.5 border border-stone-300 bg-white px-3 py-1.5 text-xs hover:bg-stone-50">
+                  <Archive size={13} /> {verArchivados ? "Volver a pedidos" : "Ver archivados"}
+                </button>
+              </div>
+            </div>
             {pedidosFiltrados.map((pedido) => (
               <article key={pedido.id} className="border border-stone-200 bg-white">
                 <div className="flex flex-col gap-4 border-b border-stone-100 p-4 sm:flex-row sm:items-start sm:justify-between sm:px-5">
@@ -562,6 +684,15 @@ export default function AdminPage() {
                     {pedido.payment_provider === "whatsapp" && pedido.payment_status === "pending" && (
                       <button type="button" onClick={() => void confirmarPagoTransferencia(pedido)} className="bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">
                         Marcar como pagado
+                      </button>
+                    )}
+                    {sePuedeEliminar(pedido) ? (
+                      <button type="button" onClick={() => void eliminarPedido(pedido)} className="inline-flex items-center gap-1 border border-red-200 px-2.5 py-1.5 text-xs text-red-700 hover:bg-red-50" aria-label={`Eliminar el pedido ${pedido.reference}`}>
+                        <Trash2 size={13} /> Eliminar
+                      </button>
+                    ) : (
+                      <button type="button" onClick={() => void archivarPedido(pedido, !pedido.archived_at)} className="inline-flex items-center gap-1 border border-stone-300 px-2.5 py-1.5 text-xs text-stone-700 hover:bg-stone-100">
+                        {pedido.archived_at ? <><ArchiveRestore size={13} /> Desarchivar</> : <><Archive size={13} /> Archivar</>}
                       </button>
                     )}
                     <label className="flex items-center gap-2 text-xs text-stone-500">
@@ -582,6 +713,9 @@ export default function AdminPage() {
                     <p className="mt-1 text-sm text-stone-600">{pedido.customer_email} · {pedido.customer_phone}</p>
                     <p className="mt-1 text-sm text-stone-600">{pedido.shipping_address}{pedido.shipping_apartment ? `, ${pedido.shipping_apartment}` : ""}, {pedido.shipping_city}, {pedido.shipping_region}</p>
                     {pedido.customer_notes && <p className="mt-2 text-xs text-stone-500">Nota: {pedido.customer_notes}</p>}
+                    <button type="button" onClick={() => void copiarDatosGuia(pedido)} className="mt-2 inline-flex items-center gap-1.5 border border-stone-300 px-2.5 py-1.5 text-xs text-stone-700 hover:bg-stone-100">
+                      {copiado === pedido.id ? <><Check size={13} /> Copiado: pégalo en 99envíos</> : <><ClipboardCopy size={13} /> Copiar datos para la guía</>}
+                    </button>
                     {pedido.payment_status === "approved" || pedido.payment_provider === "whatsapp" ? (
                       <GuiaEnvio
                         pedido={pedido}

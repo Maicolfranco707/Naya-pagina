@@ -8,8 +8,7 @@ import Navbar from "@/components/layout/Navbar";
 import NayaFooter from "@/components/layout/NayaFooter";
 import NayaWhatsAppButton from "@/components/layout/NayaWhatsAppButton";
 import PromoBanner from "@/components/home/PromoBanner";
-import { CAMPANA } from "@/utils/promo";
-import GorroNavidad from "@/components/campana/GorroNavidad";
+import AccesorioTema from "@/components/campana/AccesorioTema";
 import CuentaRegresiva from "@/components/campana/CuentaRegresiva";
 import ProductoCard from "@/components/shop/ProductoCard";
 import { IDS_FAVORITOS, urlProducto } from "@/utils/catalogo";
@@ -55,7 +54,7 @@ const imagenesHero: Array<{ id: number; promo?: boolean; mantequillas?: boolean;
     promo: true,
     escritorio: "",
     celular: "",
-    alt: CAMPANA.activa ? `${CAMPANA.nombre}: ${CAMPANA.porcentaje}% OFF en toda la tienda` : "10% OFF en tu primera compra con BIENVENIDA10",
+    alt: "10% OFF en tu primera compra con BIENVENIDA10",
     busqueda: "",
   },
   {
@@ -108,7 +107,7 @@ const kitsPromocionales = [
 ];
 
 const beneficiosFranja = [
-  CAMPANA.activa ? `${CAMPANA.nombre}: ${CAMPANA.porcentaje}% OFF en toda la tienda` : "10% OFF en tu primera compra: BIENVENIDA10",
+  "10% OFF en tu primera compra: BIENVENIDA10",
   "Envío gratis desde $150.000",
   "Hecho en Medellín",
   "Extractos botánicos",
@@ -573,7 +572,7 @@ export default function Home() {
             return (
               <article key={linea.id} className={`naya-line naya-line--${linea.id} tarjeta-clic`}>
                 <div className="naya-line__media">
-                  <GorroNavidad className="gorro-navidad--foto" />
+                  <AccesorioTema className="accesorio-tema--foto" />
                   <Image
                     src={kit.imagen}
                     alt={kit.nombre}
@@ -684,7 +683,7 @@ export default function Home() {
                   <article className="naya-amp__card tarjeta-clic" key={a.id}>
                     <div className="naya-amp__photo">
                       <Image src={a.foto} alt={`Ampolleta de ${a.nombre} NAYA`} fill sizes="(max-width: 767px) 90vw, 360px" className="object-cover" style={{ objectPosition: "center 35%" }} />
-                      <GorroNavidad className="gorro-navidad--foto" />
+                      <AccesorioTema className="accesorio-tema--foto" />
                     </div>
                     <div className="naya-amp__info">
                       <p className="naya-amp__para">{a.para}</p>

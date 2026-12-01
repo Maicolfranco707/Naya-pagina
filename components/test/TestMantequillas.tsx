@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, ShoppingBag, X } from "lucide-react";
 import type { Producto } from "@/utils/productos";
-import { CAMPANA } from "@/utils/promo";
 
 // Test "¿Qué mantequilla eres?" a pantalla completa (estilo Fauno).
 type Mantequilla = "coco" | "uva" | "kiwi" | "cherry";
@@ -183,7 +182,7 @@ export default function TestMantequillas() {
                       <ShoppingBag size={18} aria-hidden="true" /> Agregar al carrito
                     </button>
                   )}
-                  {!CAMPANA.activa && <p className="tm__coupon">10% OFF en tu primera compra con el código <strong>BIENVENIDA10</strong>.</p>}
+                  <p className="tm__coupon">10% OFF en tu primera compra con el código <strong>BIENVENIDA10</strong>.</p>
                 </div>
               ) : (
                 <p className="tm__lead">Cargando el producto…</p>

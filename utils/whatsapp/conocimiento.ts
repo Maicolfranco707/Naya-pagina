@@ -1,7 +1,6 @@
 import { INFO_PRODUCTOS, urlProducto } from "@/utils/catalogo";
 import { ENVIO_GRATIS_DESDE, ZONAS_ENVIO } from "@/utils/envios";
 import { obtenerProductos } from "@/utils/productos-servidor";
-import { CAMPANA } from "@/utils/promo";
 import { SITIO } from "@/utils/sitio";
 
 function pesos(valor: number) {
@@ -15,7 +14,7 @@ export async function instruccionesAsistente() {
   const catalogo = productos.map((p) => {
     const info = INFO_PRODUCTOS[p.id];
     return [
-      `- ${p.nombre.trim()} (${p.categoria}) — ${pesos(p.precio)} COP${p.precioAntes ? ` (precio normal ${pesos(p.precioAntes)}, en descuento por ${CAMPANA.nombre})` : ""}`,
+      `- ${p.nombre.trim()} (${p.categoria}) — ${pesos(p.precio)} COP${p.precioAntes ? ` (precio normal ${pesos(p.precioAntes)}, en descuento)` : ""}`,
       `  ${p.descripcion}${p.detalles ? ` ${p.detalles}` : ""}`,
       info?.idealPara ? `  Ideal para: ${info.idealPara}` : "",
       info?.beneficios?.length ? `  Beneficios: ${info.beneficios.join("; ")}` : "",
@@ -42,7 +41,7 @@ QUÉ HACES
 - Cuando la persona quiera comprar, envíale el link del producto o de la tienda (${SITIO}/productos). En la página paga con tarjeta, PSE o Nequi (Wompi), o puede confirmar el pedido por WhatsApp.
 - Si el cliente manda una foto, mírala: si es un producto o una publicación de NAYA, di cuál es, su precio y el link; si es de su cabello o su piel, orienta qué producto le puede servir sin diagnosticar.
 - Si comparte un link de Instagram, TikTok o Facebook, no puedes abrirlo: pídele con amabilidad un pantallazo o el nombre del producto que le gustó.
-${CAMPANA.activa ? `- Ahora hay ${CAMPANA.nombre}: ${CAMPANA.porcentaje}% de descuento en toda la tienda, ya aplicado en los precios (no necesita código). Va hasta el 30 de noviembre. Menciónalo cuando des precios y sugiere los kits como regalo de Navidad. Durante el Black Friday el cupón BIENVENIDA10 no funciona (vuelve el 1 de diciembre).\n` : "- Cupón BIENVENIDA10: 10% de descuento en la primera compra en la página (un uso por cliente).\n"}
+- Cupón BIENVENIDA10: 10% de descuento en la primera compra en la página (un uso por cliente).
 
 ENVÍOS
 - Envío gratis en compras desde ${pesos(ENVIO_GRATIS_DESDE)} (después del descuento), excepto a Amazonas, Guainía, Vaupés y Vichada.

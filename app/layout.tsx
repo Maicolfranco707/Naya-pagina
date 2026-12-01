@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 import Analytics from "@/components/layout/Analytics";
-import Nieve from "@/components/campana/Nieve";
+import Particulas from "@/components/campana/Particulas";
 import SelloCampana from "@/components/campana/SelloCampana";
+import { TemaProvider } from "@/components/campana/TemaProvider";
 import { SITIO } from "@/utils/sitio";
+import { leerConfigTema } from "@/utils/tema-servidor";
+import { temaVigente } from "@/utils/temas";
 
 // Textos: DM Sans (cálida y legible). Títulos: Fraunces (serif con carácter).
 const dmSans = DM_Sans({
@@ -39,17 +42,25 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const configTema = await leerConfigTema();
+  const tema = temaVigente(configTema);
+  // Los colores del tema quedan como variables CSS para la franja de arriba, el sello y las tarjetas.
+  const coloresTema = tema
+    ? ({ "--tema-fondo": tema.colores.fondo, "--tema-texto": tema.colores.texto, "--tema-acento": tema.colores.acento } as React.CSSProperties)
+    : undefined;
   return (
     <html lang="es">
-      <body className={`${dmSans.variable} ${fraunces.variable} font-sans`}>
-        {children}
-        <Nieve />
-        <SelloCampana />
+      <body className={`${dmSans.variable} ${fraunces.variable} font-sans`} data-tema={tema?.id} style={coloresTema}>
+        <TemaProvider config={configTema}>
+          {children}
+          <Particulas />
+          <SelloCampana />
+        </TemaProvider>
         <Analytics />
       </body>
     </html>

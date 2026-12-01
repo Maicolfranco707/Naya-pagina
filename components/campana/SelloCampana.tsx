@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CAMPANA } from "@/utils/promo";
+import { useTema } from "@/components/campana/TemaProvider";
 
-/** Sello flotante de la campaña en el inicio y en la tienda. */
+/** Sello flotante del tema activo en el inicio y en la tienda. */
 export default function SelloCampana() {
   const ruta = usePathname();
-  if (!CAMPANA.activa || (ruta !== "/" && ruta !== "/productos")) return null;
+  const { tema, config } = useTema();
+  if (!tema || (ruta !== "/" && ruta !== "/productos")) return null;
   return (
-    <Link href="/productos" className="sello-campana" aria-label={`${CAMPANA.nombre}: ${CAMPANA.porcentaje}% de descuento en toda la tienda`}>
-      <small>Black</small>
-      <strong>-{CAMPANA.porcentaje}%</strong>
-      <small>Friday</small>
+    <Link href="/productos" className="sello-campana" aria-label={config.texto || tema.nombre}>
+      <strong>{tema.emoji}</strong>
+      <small>{tema.nombre}</small>
     </Link>
   );
 }

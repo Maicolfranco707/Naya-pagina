@@ -8,8 +8,8 @@ import { Check, ChevronRight, Minus, Plus, Truck } from "lucide-react";
 import ProductoCard from "@/components/shop/ProductoCard";
 import { agregarAlCarritoGuardado, categoriaTienda, imagenDe, INFO_PRODUCTOS } from "@/utils/catalogo";
 import type { Producto } from "@/utils/productos";
-import { CAMPANA, descuentoDe } from "@/utils/promo";
-import GorroNavidad from "@/components/campana/GorroNavidad";
+import { descuentoDe } from "@/utils/promo";
+import AccesorioTema from "@/components/campana/AccesorioTema";
 import CuentaRegresiva from "@/components/campana/CuentaRegresiva";
 import { medirVerProducto } from "@/utils/analytics";
 import Estrellas from "@/components/shop/Estrellas";
@@ -68,7 +68,7 @@ export default function ProductoDetalle({ producto, relacionados, resenas = [] }
         <div className="pd__gallery">
           <div className="pd__photo">
             <Image src={fotos[foto]} alt={nombre} fill sizes="(max-width: 860px) 100vw, 50vw" className="object-cover" priority />
-            <GorroNavidad className="gorro-navidad--detalle" />
+            <AccesorioTema className="accesorio-tema--detalle" />
           </div>
           {fotos.length > 1 && (
             <div className="pd__thumbs">
@@ -92,7 +92,7 @@ export default function ProductoDetalle({ producto, relacionados, resenas = [] }
             {producto.precioAntes && producto.precioAntes > producto.precio && (
               <>
                 <del>${producto.precioAntes.toLocaleString("es-CO")}</del>
-                <span className="pd__sale">-{descuentoDe(producto)}% {CAMPANA.activa ? CAMPANA.nombre : ""}</span>
+                <span className="pd__sale">-{descuentoDe(producto)}%</span>
               </>
             )}
           </p>
@@ -114,7 +114,7 @@ export default function ProductoDetalle({ producto, relacionados, resenas = [] }
           {agregado && (
             <p className="pd__added"><Check size={16} aria-hidden="true" /> Agregado al carrito. <Link href="/checkout">Ir a pagar</Link></p>
           )}
-          {!CAMPANA.activa && <p className="pd__coupon">10% OFF en tu primera compra con el código <strong>BIENVENIDA10</strong>.</p>}
+          <p className="pd__coupon">10% OFF en tu primera compra con el código <strong>BIENVENIDA10</strong>.</p>
 
           <div className="pd__acc">
             {secciones.map((s) => (

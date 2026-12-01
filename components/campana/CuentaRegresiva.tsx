@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CAMPANA, FIN_CAMPANA } from "@/utils/promo";
+import { useTema } from "@/components/campana/TemaProvider";
 
 function partes(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -13,8 +13,14 @@ function partes(ms: number) {
   ];
 }
 
-/** Cuenta regresiva hasta el fin de la campaña. */
+/** Último día del tema (el fin se guarda como el momento en que se apaga, a la medianoche). */
+function ultimoDia(fin: number) {
+  return new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", timeZone: "America/Bogota" }).format(new Date(fin - 1));
+}
+
+/** Cuenta regresiva hasta el fin del tema, si se activó en Admin → Temas. */
 export default function CuentaRegresiva({ compacta = false, onComprar }: { compacta?: boolean; onComprar?: () => void }) {
+  const { tema, config } = useTema();
   const [ahora, setAhora] = useState<number | null>(null);
 
   useEffect(() => {
@@ -23,24 +29,25 @@ export default function CuentaRegresiva({ compacta = false, onComprar }: { compa
     return () => window.clearInterval(id);
   }, []);
 
-  if (!CAMPANA.activa || ahora === null || ahora >= FIN_CAMPANA.getTime()) return null;
-  const tiempo = partes(FIN_CAMPANA.getTime() - ahora);
+  const fin = config.fin ? Date.parse(config.fin) : NaN;
+  if (!tema || !config.cuentaRegresiva || Number.isNaN(fin) || ahora === null || ahora >= fin) return null;
+  const tiempo = partes(fin - ahora);
 
   if (compacta) {
     return (
       <p className="bf-mini">
-        <strong>{CAMPANA.nombre} -{CAMPANA.porcentaje}%</strong>
+        <strong>{tema.emoji} {tema.nombre}</strong>
         <span>Termina en {tiempo[0].valor}d {tiempo[1].valor}h {tiempo[2].valor}m {tiempo[3].valor}s</span>
       </p>
     );
   }
 
   return (
-    <section className="bf-franja" aria-label={`${CAMPANA.nombre}: cuenta regresiva`}>
+    <section className="bf-franja" aria-label={`${tema.nombre}: cuenta regresiva`}>
       <div className="bf-franja__texto">
-        <p className="bf-franja__eyebrow">Solo hasta el 30 de noviembre</p>
-        <h2>{CAMPANA.nombre} <span>-{CAMPANA.porcentaje}%</span></h2>
-        <p>En toda la tienda, sin código. El regalo perfecto para esta Navidad.</p>
+        <p className="bf-franja__eyebrow">Hasta el {ultimoDia(fin)}</p>
+        <h2>{tema.nombre} <span>{tema.emoji}</span></h2>
+        {config.texto && <p>{config.texto}</p>}
       </div>
       <div className="bf-franja__reloj" role="timer" aria-live="off">
         {tiempo.map((t) => (
@@ -51,7 +58,7 @@ export default function CuentaRegresiva({ compacta = false, onComprar }: { compa
         ))}
       </div>
       {onComprar && (
-        <button type="button" className="bf-franja__cta" onClick={onComprar}>Comprar con descuento</button>
+        <button type="button" className="bf-franja__cta" onClick={onComprar}>Ver productos</button>
       )}
     </section>
   );
